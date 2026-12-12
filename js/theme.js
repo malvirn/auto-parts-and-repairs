@@ -1,7 +1,7 @@
-// Theme: "light" (default), "dark" or "system" (follows the device).
+// Theme: "system" (default, follows the device), "light" or "dark".
 (function () {
-  var mode = "light";
-  try { mode = localStorage.getItem("apr-theme") || "light"; } catch (e) {}
+  var mode = "system";
+  try { mode = localStorage.getItem("apr-theme") || "system"; } catch (e) {}
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function apply() {
     var theme = mode === "system" ? (mq && mq.matches ? "dark" : "light") : mode;
@@ -9,10 +9,10 @@
     root.setAttribute("data-theme", theme);
     // Paint the app's background colour straight away so a page never
     // flashes white while it loads or while sign-in is being checked.
-    root.style.backgroundColor = theme === "dark" ? "#212121" : "#f7f9f8";
+    root.style.backgroundColor = theme === "dark" ? "#0A0A0A" : "#F6F4EF";
     root.style.colorScheme = theme;
     var themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = theme === "dark" ? "#171c24" : "#e9edf2";
+    if (themeColor) themeColor.content = theme === "dark" ? "#0A0A0A" : "#F6F4EF";
     document.querySelectorAll("#modes button").forEach(function (button) {
       button.setAttribute("aria-checked", String(button.dataset.m === mode));
     });
@@ -70,9 +70,11 @@
     else actions?.append(button);
     apply();
   });
-  if (mq && mode === "system") {
-    if (mq.addEventListener) mq.addEventListener("change", apply);
-    else if (mq.addListener) mq.addListener(apply);
+  // Re-apply when the device theme changes; apply() ignores it unless the mode is "system".
+  if (mq) {
+    var onDeviceChange = function () { if (mode === "system") apply(); };
+    if (mq.addEventListener) mq.addEventListener("change", onDeviceChange);
+    else if (mq.addListener) mq.addListener(onDeviceChange);
   }
 })();
 

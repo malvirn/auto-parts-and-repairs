@@ -28,15 +28,15 @@ function busy(btn, on, label) {
 // ---- Appearance (Light / Dark / System) ----
 const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 function currentMode() {
-  try { return localStorage.getItem("apr-theme") || "light"; } catch (e) { return "light"; }
+  try { return localStorage.getItem("apr-theme") || "system"; } catch (e) { return "system"; }
 }
 function applyMode(mode) {
   const theme = mode === "system" ? (mq && mq.matches ? "dark" : "light") : mode;
   document.documentElement.setAttribute("data-theme", theme);
-  document.documentElement.style.backgroundColor = theme === "dark" ? "#171c24" : "#e9edf2";
+  document.documentElement.style.backgroundColor = theme === "dark" ? "#0A0A0A" : "#F6F4EF";
   document.documentElement.style.colorScheme = theme;
   const themeColor = document.querySelector('meta[name="theme-color"]');
-  if (themeColor) themeColor.content = theme === "dark" ? "#171c24" : "#e9edf2";
+  if (themeColor) themeColor.content = theme === "dark" ? "#0A0A0A" : "#F6F4EF";
   document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-checked", String(b.dataset.m === mode)));
   const now = $("mode-now");
   if (now) now.textContent = mode === "system" ? `Following your device. Currently ${theme}.` : "";
