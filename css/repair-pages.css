@@ -313,7 +313,7 @@ body.dashboard-page .panel tbody tr:hover td {
 
 body.dashboard-page .modal-overlay {
   position: fixed !important;
-  z-index: 1200 !important;
+  z-index: var(--z-modal-backdrop) !important;
   inset: 0;
   display: flex;
   align-items: center;
@@ -696,7 +696,7 @@ body.dashboard-page.sidebar-open .sidebar-backdrop {
   }
 
   body.dashboard-page .modal-overlay {
-    z-index: 1300;
+    z-index: var(--z-modal-backdrop);
   }
 
   body.dashboard-page .main > .page-section,

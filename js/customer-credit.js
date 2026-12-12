@@ -585,9 +585,9 @@ creditInlineStyle.textContent = `
 .customer-credit-panel-scope .overpayment-job-link__fields>*{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:44px!important;margin:0!important}
 .customer-credit-panel-scope input,
 .customer-credit-panel-scope select,
-.customer-credit-panel-scope textarea{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:44px!important;padding:10px 12px!important;border:1px solid #566477!important;border-radius:8px!important;background:#111923!important;color:#f1f4f8!important;font:inherit!important;font-size:14px!important}
+.customer-credit-panel-scope textarea{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:var(--control-height,44px)!important;padding:10px 12px!important;border:1px solid var(--input-border,#566477)!important;border-radius:var(--radius-control,10px)!important;background:var(--input-bg,#111923)!important;color:var(--input-text,#f1f4f8)!important;font:inherit!important;font-size:14px!important}
 .customer-credit-panel-scope button,
-.customer-credit-panel-scope a.btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;max-width:100%!important;min-height:42px!important;padding:10px 14px!important;border:1px solid #5b687a!important;border-radius:8px!important;background:#354253!important;color:#f5f7fa!important;font:inherit!important;font-size:13px!important;font-weight:700!important;text-decoration:none!important;white-space:normal!important;overflow-wrap:anywhere!important}
+.customer-credit-panel-scope a.btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;max-width:100%!important;min-height:var(--control-height,44px)!important;padding:10px 14px!important;border:1px solid var(--btn-border,var(--border-strong,#5b687a))!important;border-radius:var(--radius-control,10px)!important;background:var(--btn-bg,var(--surface-2,#354253))!important;color:var(--btn-fg,var(--text,#f5f7fa))!important;font:inherit!important;font-size:13px!important;font-weight:700!important;text-decoration:none!important;white-space:normal!important;overflow-wrap:anywhere!important}
 .customer-credit-panel-scope button:disabled{opacity:.48!important}
 .customer-credit-panel-scope .customer-credit-history{display:block!important;width:100%!important;min-width:0!important;margin:0!important;padding:12px!important;border:1px solid #3c4857!important;border-radius:10px!important;background:#202a36!important;color:#c5cfda!important}
 .customer-credit-panel-scope .customer-credit-history>summary{cursor:pointer!important;color:#f0f3f7!important;font-weight:700!important}
@@ -635,7 +635,7 @@ creditInlineStyle.textContent += `
 @media(max-width:600px){.customer-credit-panel-scope .credit-note-brand-logo{width:58px!important;height:58px!important}.customer-credit-panel-scope .credit-note-brand-header{gap:11px!important}}
 `;
 creditInlineStyle.textContent += `
-/* Credit Notes and Vouchers tabs. */
+/* Credit Notes and Vouchers tabs: shared control tokens (css/theme-tokens.css), both themes. */
 #customer-credit-panel .rc-tabs{
   display:flex!important;align-items:center!important;justify-content:flex-start!important;
   flex-wrap:wrap!important;gap:8px!important;width:100%!important;
@@ -644,41 +644,21 @@ creditInlineStyle.textContent += `
 #customer-credit-panel #customer-credit-clear,
 #customer-credit-panel #credit-notes-tab,
 #customer-credit-panel #credit-voucher-tab,
-#customer-credit-panel .rc-tabs .btn{
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  min-height:40px!important;padding:9px 15px!important;border-radius:10px!important;
-  border:1px solid #cbd5df!important;background:#f1f4f7!important;color:#263445!important;
-  font:600 13px/1.2 Inter,"Segoe UI",Arial,sans-serif!important;box-shadow:none!important;
+#customer-credit-panel .rc-tabs .btn,
+.credit-voucher-tabs #credit-notes-tab,
+.credit-voucher-tabs #credit-voucher-tab{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+  min-height:var(--control-height,44px)!important;padding:0 16px!important;border-radius:var(--radius-control,10px)!important;
+  border:1px solid var(--border-strong,#cbd5df)!important;background:var(--surface-2,#f1f4f7)!important;color:var(--text,#263445)!important;
+  font:600 13px/1.2 var(--font-body,Inter),"Segoe UI",Arial,sans-serif!important;box-shadow:none!important;
 }
-:root[data-theme="light"] #customer-credit-panel .rc-tabs button,
-:root[data-theme="light"] #customer-credit-panel #customer-credit-clear,
-:root[data-theme="light"] #customer-credit-panel #credit-notes-tab,
-:root[data-theme="light"] #customer-credit-panel #credit-voucher-tab,
-:root[data-theme="light"] #customer-credit-panel .rc-tabs .btn{
-  background:#f1f4f7!important;color:#263445!important;border-color:#cbd5df!important;
+#customer-credit-panel :is(#credit-notes-tab,#credit-voucher-tab)[aria-pressed="true"],
+.credit-voucher-tabs :is(#credit-notes-tab,#credit-voucher-tab)[aria-pressed="true"]{
+  background:rgba(var(--accent-rgb,95,224,160),.14)!important;border-color:var(--accent,#9aabba)!important;color:var(--text,#17212d)!important;
 }
 .credit-voucher-tabs{
   display:flex!important;align-items:center!important;justify-content:flex-start!important;
   flex-wrap:wrap!important;gap:8px!important;width:100%!important;margin:12px 0!important;
-}
-.credit-voucher-tabs #credit-notes-tab,
-.credit-voucher-tabs #credit-voucher-tab{
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  min-height:42px!important;padding:9px 16px!important;border:1px solid #cbd5df!important;
-  border-radius:10px!important;background:#f1f4f7!important;color:#263445!important;
-  font:600 13px/1.2 Inter,"Segoe UI",Arial,sans-serif!important;box-shadow:none!important;
-}
-.credit-voucher-tabs #credit-notes-tab[aria-pressed="true"],
-.credit-voucher-tabs #credit-voucher-tab[aria-pressed="true"]{
-  background:#e2eaf2!important;border-color:#9aabba!important;color:#17212d!important;
-}
-:root[data-theme="light"] .credit-voucher-tabs #credit-notes-tab,
-:root[data-theme="light"] .credit-voucher-tabs #credit-voucher-tab{
-  background:#f1f4f7!important;color:#263445!important;border-color:#cbd5df!important;
-}
-:root[data-theme="light"] .credit-voucher-tabs #credit-notes-tab[aria-pressed="true"],
-:root[data-theme="light"] .credit-voucher-tabs #credit-voucher-tab[aria-pressed="true"]{
-  background:#e2eaf2!important;color:#17212d!important;border-color:#cbd5df!important;
 }
 `;
 

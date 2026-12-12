@@ -577,7 +577,7 @@ body.dashboard-page .receipt-toolbar .btn:not(.btn--primary):hover { background:
 
 /* MH modals sit above the whole app, sidebar included (these two pages used z-index 50) */
 body.dashboard-page #edit-modal.modal-overlay,
-body.dashboard-page #employee-modal.modal-overlay { z-index:150; }
+body.dashboard-page #employee-modal.modal-overlay { z-index:var(--z-modal-backdrop); }
 
 /* phone: leave room for the menu button above the brand when the drawer is open */
 @media (max-width:720px) {

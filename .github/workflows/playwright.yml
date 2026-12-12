@@ -34,5 +34,8 @@ jobs:
       - name: Run existing tests
         run: npm test
 
+      - name: Run UI regression tests (local server, stubbed data)
+        run: npm run test:ui
+
       - name: Run Playwright tests
         run: npm run test:e2e

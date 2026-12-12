@@ -6,3 +6,6 @@ dist/
 build/
 .wrangler/
 *.log
+playwright-report/
+playwright-report-ui/
+test-results/

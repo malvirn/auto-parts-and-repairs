@@ -280,6 +280,7 @@ function bindMenu(button, menu) {
   button.addEventListener("click", () => setOpen(menu.hidden, false));
   button.addEventListener("keydown", e => {
     if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(true, true); }
+    else if (e.key === "Escape" && !menu.hidden) { e.preventDefault(); setOpen(false); }
   });
   menu.addEventListener("keydown", e => {
     const list = items(); const i = list.indexOf(document.activeElement);

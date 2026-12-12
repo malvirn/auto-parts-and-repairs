@@ -82,7 +82,7 @@
   --info: #8EB4F0; --info-rgb: 142,180,240;
   --header-bg: rgba(10,10,10,.55); --header-solid: rgba(10,10,10,.85); --soft: rgba(255,255,255,.06);
   --pure: #fff; --pure-inv: #000; --deep: #08090B; --ink-rgb: 255,255,255; --shade-rgb: 0,0,0; --bg-rgb: 10,10,10;
-  --input-bg: #101010; --input-border: rgba(255,255,255,.22);
+  --input-bg: #1A1A1A; --input-border: rgba(255,255,255,.24);
   --shadow: 0 8px 30px rgba(0,0,0,.32); --shadow-pop: 0 18px 45px rgba(0,0,0,.5);
   --focus-ring: 0 0 0 3px rgba(95,224,160,.45);
   --mh-ac: var(--accent); --mh-ah: var(--accent-hover); --mh-al: var(--accent); --mh-vi: var(--accent); --mh-gr: var(--success); --mh-tl: var(--success); --mh-am: var(--warning); --mh-rs: var(--danger);

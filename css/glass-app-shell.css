@@ -96,7 +96,7 @@ body.dashboard-page.glass-app-shell > .app-shell { position: relative; z-index: 
 body.glass-sidebar-collapsed #glass-header { left: calc(var(--shell-gap) + var(--shell-rail) + var(--space-4)); }
 
 /* Left: toggle, logo, page context */
-#glass-header .glass-header-start { display: flex; align-items: center; gap: var(--space-3); min-width: 0; flex: 0 1 auto; }
+#glass-header .glass-header-start { display: flex; align-items: center; gap: var(--space-3); flex: none; }
 #glass-header .glass-header-brand { display: flex; align-items: center; gap: var(--space-2); flex: none; min-width: 0; color: var(--text); }
 #glass-header .glass-header-brand strong {
   font: 700 15px/1 var(--font-heading); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
@@ -106,7 +106,7 @@ body.glass-sidebar-collapsed #glass-header { left: calc(var(--shell-gap) + var(-
 body:not(.glass-sidebar-collapsed) #glass-header .glass-header-brand { display: none; }
 body:not(.glass-sidebar-collapsed) #glass-header .glass-page-context { padding-left: var(--space-1); border-left: 0; }
 #glass-header .glass-page-context {
-  display: flex; flex-direction: column; min-width: 0; padding-left: var(--space-3);
+  display: flex; flex-direction: column; flex: none; max-width: 240px; padding-left: var(--space-3);
   border-left: 1px solid var(--border); line-height: 1.2;
 }
 #glass-header .glass-page-context small { color: var(--muted); font: 500 var(--text-xs)/1.2 var(--font-body); white-space: nowrap; }
@@ -468,8 +468,11 @@ body.glass-sidebar-collapsed #glass-sidebar :is(.glass-nav-link, .glass-nav-fold
     top: 0; bottom: 0; left: 0; width: min(320px, 86vw); padding: var(--space-3); align-items: stretch;
     border-radius: 0 24px 24px 0 !important;
     transform: translateX(-105%); visibility: hidden;
+    /* Hide only after the slide-out finishes */
+    transition: transform var(--duration) var(--ease), visibility 0s linear var(--duration);
   }
-  body.glass-drawer-open #glass-sidebar { transform: translateX(0); visibility: visible; }
+  /* Visible immediately on open so focus can move into the drawer */
+  body.glass-drawer-open #glass-sidebar { transform: translateX(0); visibility: visible; transition: transform var(--duration) var(--ease), visibility 0s; }
   #glass-sidebar .glass-sidebar-close { display: grid !important; }
   /* Full labels inside the drawer even if the desktop rail was collapsed */
   body.glass-sidebar-collapsed #glass-sidebar .glass-brand-name { display: block !important; }
