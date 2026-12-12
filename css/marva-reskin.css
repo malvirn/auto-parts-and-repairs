@@ -192,6 +192,8 @@ body :is(.card,.stat-card,.objective-card,.panel,.panel-card,.content-card,.sect
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+/* Printable documents (job cards, receipts, invoices, quotations) keep their own paper colours:
+   the text-colour rules above skip them. */
 /* A surface inside another surface steps down instead of stacking a second card. */
 body :is(.card,.stat-card,.objective-card,.panel,.panel-card,.content-card,.section-card,.form-card,
 .table-container,.table-wrap,.table-responsive,.settings-welcome,.sg,.repair-card,.repair-panel,
@@ -235,10 +237,10 @@ body.dashboard-page .main > :is(.rc,.dash-content.rc) {
   border: 0 !important; background: transparent !important; box-shadow: none !important;
   padding-left: 0 !important; padding-right: 0 !important;
 }
-body :is(.card,.stat-card,.panel,.panel-card,.content-card,.section-card,.form-card,.modal-content,.modal-card,.modal-dialog,.quotation-modal) :is(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,td,th,li) {
+body :is(.card,.stat-card,.panel,.panel-card,.content-card,.section-card,.form-card,.modal-content,.modal-card,.modal-dialog,.quotation-modal) :is(h1,h2,h3,h4,h5,h6,p,span,label,small,strong,td,th,li):not(:where(#doc *, .rc-doc-wrap *, .print-document *, .receipt-paper *, .invoice-paper *, .quotation-paper *, .statement-document *, .customer-credit-document *)) {
   color: var(--text);
 }
-body :is(.card,.stat-card,.panel,.panel-card,.content-card,.section-card,.form-card,.modal-content,.modal-card,.modal-dialog,.quotation-modal) :is(.muted,.text-muted,.section-note,small) {
+body :is(.card,.stat-card,.panel,.panel-card,.content-card,.section-card,.form-card,.modal-content,.modal-card,.modal-dialog,.quotation-modal) :is(.muted,.text-muted,.section-note,small):not(:where(#doc *, .rc-doc-wrap *, .print-document *, .receipt-paper *, .invoice-paper *, .quotation-paper *, .statement-document *, .customer-credit-document *)) {
   color: var(--muted);
 }
 body :is(.page-section,.dashboard-section,.dash-content,.main,.app-shell) {
@@ -441,11 +443,11 @@ body :is(.badge,.pill,.status-badge,.status-pill,.type-badge,.tag,.chip,.job-sta
 body :is(.status-badge,.status-pill,.job-status-badge,.quotation-status-pill,.credit-note-status-pill)::before {
   content: ""; width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--badge-tone);
 }
-body :is(.status-badge,.status-pill,.job-status-badge,.badge,.pill):is(.paid,.status-paid,.completed,.status-completed,.approved,.status-approved,.active,.status-active,.collected,.status-collected,.closed,.status-closed,.confirmed,.status-confirmed,.issued,.status-issued,.success,.status-success,[data-status="paid" i],[data-status="completed" i],[data-status="approved" i]) { --badge-tone: var(--success); }
-body :is(.status-badge,.status-pill,.job-status-badge,.badge,.pill):is(.pending,.status-pending,.partial,.status-partial,.ready,.status-ready,.warning,.status-warning,.awaiting,.status-awaiting,[data-status="pending" i],[data-status="partial" i]) { --badge-tone: var(--warning); }
+body :is(.status-badge,.status-pill,.job-status-badge,.badge,.pill):is(.paid,.status-paid,.completed,.status-completed,.ready,.status-ready,.approved,.status-approved,.active,.status-active,.collected,.status-collected,.closed,.status-closed,.confirmed,.status-confirmed,.issued,.status-issued,.success,.status-success,[data-status="paid" i],[data-status="completed" i],[data-status="approved" i]) { --badge-tone: var(--success); }
+body :is(.status-badge,.status-pill,.job-status-badge,.badge,.pill):is(.pending,.status-pending,.partial,.status-partial,.processing,.status-processing,.warning,.status-warning,.awaiting,.status-awaiting,.overdue-update,[data-status="pending" i],[data-status="partial" i]) { --badge-tone: var(--warning); }
 body :is(.status-badge,.status-pill,.job-status-badge,.badge,.pill):is(.unpaid,.status-unpaid,.overdue,.status-overdue,.rejected,.status-rejected,.declined,.status-declined,.cancelled,.status-cancelled,.canceled,.voided,.status-voided,.void,.expired,.status-expired,.danger,.status-danger,[data-status="unpaid" i],[data-status="overdue" i],[data-status="rejected" i],[data-status="cancelled" i]) { --badge-tone: var(--danger); }
 body :is(.status-badge,.status-pill,.job-status-badge,.badge,.pill):is(.draft,.status-draft,.inactive,.status-inactive,[data-status="draft" i]) { --badge-tone: var(--muted); }
-body :is(.status-badge,.status-pill,.job-status-badge,.badge,.pill):is(.received,.status-received,.processing,.status-processing,.diagnosing,.status-diagnosing,.info,.status-info,.open,.status-open) { --badge-tone: var(--info); }
+body :is(.status-badge,.status-pill,.job-status-badge,.badge,.pill):is(.received,.status-received,.diagnosing,.status-diagnosing,.info,.status-info,.open,.status-open) { --badge-tone: var(--info); }
 
 /* ---- Menus, popovers and toasts ---- */
 body :is(.dropdown-menu,.dropdown-content,.popover,.popover-content,.hdr-menu,.global-search__results,.notification-panel,.toast,.toast-container):not(:where(#glass-app-chrome *)) {

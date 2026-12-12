@@ -767,6 +767,7 @@ body.module-repairs :is(img,video,canvas){max-width:100%;height:auto}
 }
 </style>
   <link rel="stylesheet" href="/css/marva-reskin.css?v=phase1">
+  <link rel="stylesheet" href="../css/modules.css?v=phase2">
   <link rel="stylesheet" href="../css/system-neumorphism.css?v=phase1">
 </head>
 <body class="dashboard-page dashboard-workshop module-repairs">
@@ -788,29 +789,42 @@ body.module-repairs :is(img,video,canvas){max-width:100%;height:auto}
 
   <section class="panel" id="v-build" hidden>
     <div class="rc-tabs"><button class="btn" id="b-back"><i data-lucide="arrow-left"></i> Back</button><h2 style="margin-left:6px">New job card</h2></div>
+    <nav class="job-steps" id="job-steps" aria-label="Job card sections">
+      <a href="#job-step-customer" data-step-link="customer"><span aria-hidden="true">1</span>Customer</a>
+      <a href="#job-step-vehicle" data-step-link="vehicle"><span aria-hidden="true">2</span>Vehicle</a>
+      <a href="#job-step-work" data-step-link="work"><span aria-hidden="true">3</span>Fault &amp; labour</a>
+      <a href="#job-step-parts" data-step-link="parts"><span aria-hidden="true">4</span>Parts</a>
+      <a href="#build-inspection-title" data-step-link="inspection" hidden><span aria-hidden="true">5</span>Checklist</a>
+    </nav>
+    <p class="job-required-note"><span class="req" aria-hidden="true">*</span> Required to save</p>
     <div class="rc-build">
     <div class="rc-form">
-      <h3>1 · Customer</h3>
-      <select id="f-cust" aria-label="Select an existing customer or register a new customer"><option value="__new_customer__">Register a new customer…</option></select>
-      <label for="f-name"><span id="f-customer-name-label">Customer name</span><input id="f-name" placeholder="Customer name" /></label>
+      <fieldset class="job-step" id="job-step-customer" data-step="1"><legend><span class="job-step__num" aria-hidden="true">1</span>Customer</legend>
+      <label for="f-cust">Existing customer or new registration<span class="req" aria-hidden="true">*</span></label>
+      <select id="f-cust" aria-required="true" aria-label="Select an existing customer or register a new customer"><option value="__new_customer__">Register a new customer…</option></select>
+      <label for="f-name"><span class="label-line"><span id="f-customer-name-label">Customer name</span><span class="req" aria-hidden="true">*</span></span><input id="f-name" placeholder="Customer name" aria-required="true" /></label>
       <div class="two"><label for="f-phone"><span id="f-customer-phone-label">Phone</span><input id="f-phone" type="tel" placeholder="Phone number" /></label><label for="f-email"><span id="f-customer-email-label">Email</span><input id="f-email" type="email" placeholder="Email (optional)" /></label></div>
       <div class="two" id="f-landline-wrap" hidden><label for="f-landline">Landline<input id="f-landline" type="tel" placeholder="Company landline"></label></div>
       <label class="job-vat-option" for="f-is-company"><input id="f-is-company" type="checkbox"> This is a company</label>
-      <input id="f-company-name" placeholder="Company name (required)" hidden>
+      <input id="f-company-name" placeholder="Company name (required)" aria-label="Company name" hidden>
       <div class="two" id="f-company-driver-fields" hidden>
         <label for="f-driver-name">Driver name<input id="f-driver-name" placeholder="Person bringing the vehicle"></label>
         <label for="f-driver-phone">Driver phone<input id="f-driver-phone" type="tel" placeholder="Driver contact number"></label>
       </div>
       <div class="customer-cid-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><small id="f-customer-cid" class="section-note" aria-live="polite"></small><button type="button" class="btn" id="f-customer-cid-copy" hidden>Copy ID</button><button type="button" class="btn" id="f-customer-cid-whatsapp" hidden>WhatsApp</button></div>
-      <h3>2 · Vehicle</h3>
+      </fieldset>
+      <fieldset class="job-step" id="job-step-vehicle" data-step="2"><legend><span class="job-step__num" aria-hidden="true">2</span>Vehicle</legend>
+      <label for="f-veh">Vehicle on record</label>
       <select id="f-veh"><option value="">+ New vehicle</option></select>
-      <div class="two"><input id="f-make" placeholder="Make (e.g. Toyota)" /><input id="f-model" placeholder="Model (e.g. Hilux)" /></div>
-      <div class="two"><input id="f-year" type="number" placeholder="Year" /><input id="f-plate" placeholder="Registration plate" style="text-transform:uppercase" /></div>
+      <div class="two"><label for="f-make">Make<input id="f-make" placeholder="e.g. Toyota" /></label><label for="f-model">Model<input id="f-model" placeholder="e.g. Hilux" /></label></div>
+      <div class="two"><label for="f-year">Year<input id="f-year" type="number" placeholder="e.g. 2018" /></label><label for="f-plate">Registration plate<input id="f-plate" placeholder="e.g. ABC 1234" style="text-transform:uppercase" /></label></div>
       <div class="two"><select id="f-body-type" aria-label="Vehicle body type"><option value="">Select body type</option><option>Sedan</option><option>Hatchback</option><option>SUV</option><option>Pickup</option><option>Van</option><option>Minibus</option><option>Bus</option><option>Coupe</option><option>Wagon</option><option>Truck</option><option>Convertible</option><option>Other</option></select><input id="f-chassis" placeholder="Chassis number" /></div>
-      <div class="two"><input id="f-engine" placeholder="Engine number" /></div>
+      <div class="two"><label for="f-engine">Engine number<input id="f-engine" placeholder="Engine number" /></label></div>
       <div class="two" hidden><label for="f-fuel-in">Fuel level at drop-off<select id="f-fuel-in"><option value="">Not recorded</option><option>Empty</option><option>1/4</option><option>1/2</option><option>3/4</option><option>Full</option></select></label><label for="f-odometer-in">Odometer at drop-off<input id="f-odometer-in" type="number" min="0" step="1" placeholder="Odometer reading"></label></div>
-      <h3>3 · Work</h3>
-      <textarea id="f-fault" rows="3" placeholder="Fault reported by customer"></textarea>
+      </fieldset>
+      <fieldset class="job-step" id="job-step-work" data-step="3"><legend><span class="job-step__num" aria-hidden="true">3</span>Fault &amp; labour</legend>
+      <label for="f-fault">Fault reported by the customer<span class="req" aria-hidden="true">*</span></label>
+      <textarea id="f-fault" rows="3" placeholder="What the customer says is wrong" aria-required="true"></textarea>
       <label for="job-labour-mode">Labour charging method</label>
       <select id="job-labour-mode">
         <option value="time_based">Time-based rate tier</option>
@@ -824,7 +838,8 @@ body.module-repairs :is(img,video,canvas){max-width:100%;height:auto}
       <div id="job-estimate-fields" hidden>
         <label for="job-estimated-labour">Provider estimate ($)</label><input id="job-estimated-labour" type="number" min="0" step="0.01" value="0">
       </div>
-      <h3>4 · Parts</h3>
+      </fieldset>
+      <fieldset class="job-step" id="job-step-parts" data-step="4"><legend><span class="job-step__num" aria-hidden="true">4</span>Parts</legend><p class="job-step__hint">Optional. Add stocked parts now or later from the job card.</p>
       <label for="f-part">Inventory part</label>
       <select id="f-part"><option value="">Select a stocked part</option></select>
       <div class="two"><label for="f-part-qty">Quantity<input id="f-part-qty" type="number" min="1" step="1" value="1"></label><button class="btn" id="add-stock-part" type="button">Add stocked part</button></div>
@@ -834,14 +849,19 @@ body.module-repairs :is(img,video,canvas){max-width:100%;height:auto}
       <p class="section-note">Typed-in parts are added to the Accounting queue and must be priced there before being billed.</p>
       <div id="build-parts-list" aria-live="polite"></div>
       <label class="job-vat-option" for="job-vat-enabled"><input id="job-vat-enabled" type="checkbox"> Apply business VAT rate to taxable work</label>
+      </fieldset>
       <div id="build-work-section" hidden aria-hidden="true">
-      <h3>5 · Work</h3>
+      <fieldset class="job-step" id="job-step-progress" data-step="5"><legend><span class="job-step__num" aria-hidden="true">5</span>Work progress &amp; technician</legend>
       <label for="f-work-done">Work done</label><textarea id="f-work-done" rows="3" placeholder="Work completed or planned"></textarea>
       <label for="f-work-missing">Work still missing</label><textarea id="f-work-missing" rows="3" placeholder="Outstanding work or parts still needed"></textarea>
+      <label for="f-tech">Technician</label>
       <select id="f-tech"><option value="">Assign technician (optional)</option></select>
+      </fieldset>
       </div>
-      <p style="margin:10px 0;color:var(--muted);font-size:.85rem">Saved as a <b>Draft</b> unless you opened it from a checklist. Draft job cards are linked under Vehicle Checklist → Drafts.</p>
-      <button class="btn btn--primary" id="save" type="button"><i data-lucide="check"></i> Save job card</button>
+      <div class="job-build-actions">
+        <p class="section-note" id="job-build-status" role="status">Saved as a <b>Draft</b> unless you opened it from a checklist. Draft job cards are linked under Vehicle Checklist → Drafts.</p>
+        <button class="btn btn--primary" id="save" type="button"><i data-lucide="check"></i> Save job card</button>
+      </div>
     </div>
     <aside class="build-inspection" aria-labelledby="build-inspection-title" hidden>
       <h3 id="build-inspection-title">Vehicle condition checklist — drop-off</h3>
@@ -2563,6 +2583,7 @@ load().then(()=>{
 <script type="module" src="../js/phone-inputs.js"></script>
 <script defer src="../js/progressive-lists.js?v=job-board-pagination-20261123"></script>
 <script type="module" src="../js/credit-vouchers.js?v=credit-vouchers-module-check-4"></script>
+<script type="module" src="../js/job-card-ux.js?v=phase2"></script>
 <style id="job-card-closed-button-style">
 body.dashboard-workshop #close-job-card.job-card-closed-button,
 body.dashboard-workshop #close-job-card:disabled{

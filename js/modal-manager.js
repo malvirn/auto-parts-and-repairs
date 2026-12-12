@@ -7,7 +7,8 @@
      - role="dialog" / aria-modal / aria-labelledby when the markup lacks them
      - focus moves into the dialog and Tab stays inside it
      - Escape presses the dialog's own Cancel / Close control (never Save,
-       Delete or Void); dialogs without such a control ignore Escape
+       Delete or Void); dialogs without such a control ignore Escape, and a
+       dialog whose fields were edited asks before discarding them
      - the page behind cannot scroll and the shared header/sidebar are inert
      - focus returns to the control that opened the dialog
    No business logic, data binding or event handler is replaced. */
@@ -37,7 +38,14 @@ const DISMISS_TEXT = /^(cancel|close|done|not now|keep bill|keep editing|back)$/
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
-const open = []; // stack of { overlay, dialog, trigger }
+const open = []; // stack of { overlay, dialog, trigger, baseline }
+
+// Field values when a dialog opened, so an accidental Escape cannot throw away edits.
+function fieldState(dialog) {
+  return [...dialog.querySelectorAll("input, select, textarea")]
+    .filter(el => el.type !== "file" && el.type !== "hidden")
+    .map(el => (el.type === "checkbox" || el.type === "radio") ? String(el.checked) : el.value).join("\u0001");
+}
 let lastPointerTarget = null;
 
 function isVisible(el) {
@@ -90,7 +98,10 @@ function onOpen(overlay) {
   describe(dialog);
   const active = document.activeElement;
   const trigger = active && active !== document.body && !overlay.contains(active) ? active : lastPointerTarget;
-  open.push({ overlay, dialog, trigger });
+  const entry = { overlay, dialog, trigger, baseline: null };
+  open.push(entry);
+  // Record the starting values after the page has filled the form.
+  setTimeout(() => { entry.baseline = fieldState(dialog); }, 250);
   syncPageState();
   // Let the page's own code focus a field first; only step in if focus is still outside.
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -159,9 +170,17 @@ document.addEventListener("keydown", event => {
     // Native <select> popups and IME composition use Escape themselves.
     if (event.isComposing || (document.activeElement?.tagName === "SELECT" && event.defaultPrevented)) return;
     // Give the page's own Escape handling the first chance, then dismiss if still open.
-    setTimeout(() => {
+    setTimeout(async () => {
       if (!isVisible(entry.overlay) || topmost() !== entry) return;
-      dismissControl(entry.dialog)?.click();
+      const control = dismissControl(entry.dialog);
+      if (!control) return;
+      const edited = entry.baseline !== null && fieldState(entry.dialog) !== entry.baseline;
+      if (edited) {
+        const ask = window.aprConfirm || (message => Promise.resolve(window.confirm(message)));
+        const discard = await ask("You have changes in this form that have not been saved.", { title: "Discard changes?", confirmLabel: "Discard changes", danger: true });
+        if (!discard || !isVisible(entry.overlay)) return;
+      }
+      control.click();
     }, 0);
   }
 });

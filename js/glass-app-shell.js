@@ -1,6 +1,6 @@
 import supabase from "./supabaseClient.js";
 import { initNetworkStatus } from "./network-status.js?v=icon-only-network-20261123";
-import "./modal-manager.js?v=phase1";
+import "./modal-manager.js?v=phase2";
 
 const NAV = [
   { title: "Home", items: [{ label: "Home", href: "index.html", icon: "house", page: "index", roles: ["super_admin"] }] },

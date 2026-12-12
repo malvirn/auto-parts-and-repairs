@@ -134,3 +134,123 @@ body.module-home #payroll-banner .due-note { color: var(--muted); font-size: var
   body.module-home .dash-section--primary .stat-card__value { font-size: 24px !important; }
   body.module-home .leaderboard-row { flex-wrap: wrap; }
 }
+
+/* =====================================================================
+   B. REPAIRS / JOB CARDS
+   ===================================================================== */
+/* List: heading row, search and filters in one band */
+body.module-repairs #v-list > .rc-tabs { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+body.module-repairs #v-list > .rc-tabs h2 { margin: 0; font: 700 var(--heading-lg)/1.2 var(--font-heading) !important; }
+body.module-repairs .jc-filters { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0 var(--space-3); }
+body.module-repairs .jc-search { position: relative; flex: 1 1 280px; display: flex; align-items: center; }
+body.module-repairs .jc-search > i, body.module-repairs .jc-search > svg { position: absolute; left: 14px; width: 17px; height: 17px; color: var(--muted); pointer-events: none; }
+body.module-repairs .jc-search input { width: 100%; padding-left: 40px !important; }
+body.module-repairs .jc-cat { flex: 0 1 220px; }
+body.module-repairs .jc-cat select { width: 100%; }
+body.module-repairs #chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-4); }
+@media (max-width: 760px) {
+  body.module-repairs #chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: var(--space-1); }
+  body.module-repairs #chips > * { flex: none; }
+}
+
+/* Job board: columns with a counted heading; cards are rows with clear status */
+body.module-repairs .job-board-column { border-radius: var(--radius-card) !important; }
+body.module-repairs .job-board-heading {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  padding-bottom: var(--space-2); margin-bottom: var(--space-2); border-bottom: 1px solid var(--border);
+  font: 600 var(--text-sm)/1.3 var(--font-heading);
+}
+body.module-repairs .job-board-heading b {
+  min-width: 24px; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--surface-2);
+  font: 600 var(--text-xs)/1.4 var(--font-mono); text-align: center;
+}
+body.module-repairs .job-board-cards .rc-row {
+  display: block; margin: 0 0 var(--space-2); padding: var(--space-3) !important;
+  border: 1px solid var(--border) !important; border-radius: var(--radius-control); background: var(--surface);
+  cursor: pointer;
+}
+body.module-repairs .job-board-cards .rc-row:hover { border-color: var(--border-strong) !important; }
+body.module-repairs .job-board-cards .rc-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.module-repairs .job-board-cards .rc-row > div > b { font-family: var(--font-mono); font-size: var(--text-sm); }
+body.module-repairs .job-board-cards .rc-row .pill { margin-left: var(--space-2); vertical-align: middle; }
+body.module-repairs .job-board-cards .rc-row small { display: block; margin-top: var(--space-1); color: var(--muted); font-size: 12px; line-height: 1.45; overflow-wrap: anywhere; }
+body.module-repairs .job-board-cards .rc-row--closed { opacity: .72; }
+body.module-repairs .job-board-empty { margin: 0; padding: var(--space-4) var(--space-2); color: var(--muted); font-size: var(--text-sm); text-align: center; }
+
+/* Builder: section bar, numbered fieldsets, visible labels */
+body.module-repairs .job-steps {
+  position: sticky; top: calc(var(--shell-content-top) - var(--space-3)); z-index: 5;
+  display: flex; gap: var(--space-2); margin: var(--space-4) 0 var(--space-2); padding: var(--space-2);
+  overflow-x: auto; scrollbar-width: none;
+  border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface);
+}
+body.module-repairs .job-steps a {
+  display: inline-flex; align-items: center; gap: var(--space-2); flex: none; min-height: 40px; padding: 0 var(--space-3);
+  border: 1px solid transparent; border-radius: var(--radius-pill); color: var(--muted); text-decoration: none;
+  font: 600 var(--text-sm)/1 var(--font-body);
+}
+body.module-repairs .job-steps a > span {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--border-strong); border-radius: 50%;
+  font: 600 11px/1 var(--font-mono);
+}
+body.module-repairs .job-steps a[aria-current="step"] { border-color: rgba(var(--accent-rgb), .55); background: rgba(var(--accent-rgb), .12); color: var(--text); }
+body.module-repairs .job-steps a[data-complete] > span { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-size: 0; }
+body.module-repairs .job-steps a[data-complete] > span::before { content: "✓"; font-size: 12px; }
+body.module-repairs .job-required-note { margin: 0 0 var(--space-3); color: var(--muted); font-size: 12px; }
+body.module-repairs .req { margin-left: 2px; color: var(--danger); font-weight: 700; }
+
+body.module-repairs .rc-form { display: grid !important; gap: var(--space-4) !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+body.module-repairs .rc-build { padding: 0 !important; border: 0 !important; background: transparent !important; }
+body.module-repairs .job-step {
+  min-width: 0; margin: 0; padding: var(--space-4) var(--space-4) var(--space-5);
+  display: grid; gap: var(--space-3);
+  border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface);
+  scroll-margin-top: calc(var(--shell-content-top) + 64px);
+}
+body.module-repairs .job-step > legend {
+  display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); margin-left: calc(-1 * var(--space-2));
+  font: 600 var(--heading-sm)/1.3 var(--font-heading);
+}
+body.module-repairs .job-step__num {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--surface-2); border: 1px solid var(--border-strong); font: 600 12px/1 var(--font-mono);
+}
+body.module-repairs .job-step__hint { margin: calc(-1 * var(--space-2)) 0 0; color: var(--muted); font-size: 12px; }
+body.module-repairs .rc-form label { margin: 0 !important; color: var(--muted); font-size: 12px; font-weight: 600; }
+body.module-repairs .rc-form label:has(> input, > select, > textarea) { display: grid; gap: var(--space-1); }
+body.module-repairs .rc-form label:has(> input[type=checkbox]) { display: flex; align-items: center; gap: var(--space-2); color: var(--text); font-size: var(--text-sm); }
+body.module-repairs .rc-form [hidden] { display: none !important; }
+body.module-repairs .rc-form .two:not([hidden]) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: var(--space-3) !important; align-items: end; }
+body.module-repairs .rc-form .label-line { display: inline-flex; gap: 2px; }
+body.module-repairs .rc-build:not(:has(> .build-inspection:not([hidden]))) { grid-template-columns: minmax(0, 1fr) !important; }
+body.module-repairs .rc-form .field-error { margin: calc(-1 * var(--space-2)) 0 0; font-size: 12px; }
+body.module-repairs .job-build-actions {
+  position: sticky; bottom: 0; z-index: 4;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+  margin: 0 calc(-1 * var(--space-1)); padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-2);
+  box-shadow: 0 -10px 24px rgba(var(--shade-rgb), .35);
+}
+body.module-repairs .job-build-actions .section-note { flex: 1 1 260px; margin: 0; }
+body.module-repairs .build-inspection { border-radius: var(--radius-card) !important; scroll-margin-top: calc(var(--shell-content-top) + 64px); }
+@media (max-width: 600px) {
+  body.module-repairs .rc-form .two { grid-template-columns: minmax(0, 1fr) !important; }
+  body.module-repairs .job-step { padding: var(--space-3) var(--space-3) var(--space-4); }
+  body.module-repairs .job-build-actions #save { flex: 1 1 100%; }
+  body.module-repairs .job-build-actions .section-note { display: none; }
+}
+
+/* Job card detail: payment summary and grouped actions */
+body.module-repairs .job-money .jm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); }
+body.module-repairs .job-money .jm-grid > div { display: grid; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-2); }
+body.module-repairs .job-money .jm-grid small { color: var(--muted); font: 600 var(--text-xs)/1.3 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
+body.module-repairs .job-money .jm-grid b { font: 600 20px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
+
+body.module-repairs #v-doc > .rc-bar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+body.module-repairs #v-doc > .rc-bar > .btn { flex: 0 0 auto !important; width: auto !important; white-space: nowrap; }
+/* Secondary actions first; the main actions are grouped at the end of the row */
+body.module-repairs #v-doc > .rc-bar #s-inv { margin-left: auto; }
+@media (max-width: 760px) {
+  body.module-repairs #v-doc > .rc-bar #s-inv { margin-left: 0; }
+  body.module-repairs #v-doc > .rc-bar > :is(#s-inv,#close-job-card,#mark-job-collected) { order: -1; flex: 1 1 100%; }
+}

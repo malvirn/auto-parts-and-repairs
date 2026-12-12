@@ -40,3 +40,80 @@ test.describe("Dashboard", () => {
     await expect(page.locator(".stat-card--skeleton")).toHaveCount(0);
   });
 });
+
+const JOBS = [{"id": "j1", "job_number": 101, "status": "Received", "fault_reported": "Brakes squeal when stopping", "created_at": "2026-12-10T08:00:00Z", "customers": {"full_name": "Tendai Moyo", "customer_code": "C-0042"}, "vehicles": {"make": "Toyota", "model": "Hilux", "license_plate": "ABC 1234"}}, {"id": "j2", "job_number": 102, "status": "Processing", "fault_reported": "Engine service", "created_at": "2026-12-11T08:00:00Z", "customers": {"full_name": "Rudo K", "customer_code": "C-0050"}, "vehicles": {"make": "Honda", "model": "Fit", "license_plate": "XYZ 987"}}, {"id": "j3", "job_number": 103, "status": "Ready for Pickup", "fault_reported": "Aircon regas", "created_at": "2026-12-09T08:00:00Z", "customers": {"full_name": "Farai N"}, "vehicles": {"make": "Nissan", "model": "NP200", "license_plate": "KLM 555"}}];
+
+test.describe("Repairs / Job Cards", () => {
+  test.beforeEach(async ({ page }) => { await seed(page, { rows: { repair_jobs: JOBS } }); });
+
+  test("board cards are distinct by status and open from the keyboard", async ({ page }) => {
+    await openPage(page, "pages/repairs.html");
+    const cards = page.locator(".job-board-cards .rc-row[role='button']");
+    await expect(cards).toHaveCount(3);
+    const tones = await page.evaluate(() => [...document.querySelectorAll(".job-board-cards .pill")].map(p => getComputedStyle(p).getPropertyValue("--badge-tone").trim()));
+    expect(new Set(tones).size).toBe(3);
+    await cards.first().focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#v-doc")).toBeVisible();
+    await expect(page.locator("#s-edit")).toBeVisible();
+    await expect(page.locator("#close-job-card")).toBeVisible();
+  });
+
+  test("the builder is split into labelled sections with required fields marked", async ({ page }) => {
+    await openPage(page, "pages/repairs.html");
+    await page.locator("#new-job").click();
+    await expect(page.locator("#job-steps [data-step-link]:visible")).toHaveCount(4);
+    await expect(page.locator(".job-step legend")).toHaveCount(5);
+    for (const id of ["f-cust", "f-name", "f-fault"]) await expect(page.locator("#" + id)).toHaveAttribute("aria-required", "true");
+    // Placeholder-only vehicle fields now have real labels
+    for (const name of ["Make", "Model", "Year", "Registration plate"]) await expect(page.getByLabel(name, { exact: true })).toBeVisible();
+    // Fields the page hides stay hidden
+    await expect(page.locator("#f-company-driver-fields")).toBeHidden();
+    await expect(page.locator("#f-landline-wrap")).toBeHidden();
+  });
+
+  test("saving with empty required fields explains the problem beside each field", async ({ page }) => {
+    await openPage(page, "pages/repairs.html");
+    await page.locator("#new-job").click();
+    await page.locator("#save").click();
+    await expect(page.locator("#f-name")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("#f-name-error")).toHaveText(/customer name/i);
+    await expect(page.locator("#f-fault-error")).toHaveText(/fault/i);
+    await page.locator("#f-name").fill("Tendai Moyo");
+    await expect(page.locator("#f-name-error")).toHaveText("");
+    await expect(page.locator("#job-steps [data-step-link='customer']")).toHaveAttribute("data-complete", "");
+  });
+
+  test("leaving the builder with unsaved details asks first", async ({ page }) => {
+    await openPage(page, "pages/repairs.html");
+    await page.locator("#new-job").click();
+    await page.waitForTimeout(500);
+    await page.locator("#f-fault").fill("Brakes squeal");
+    await page.locator("#b-back").click();
+    const dialog = page.locator("#apr-message-dialog");
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.locator("#v-build")).toBeVisible();
+    expect(await page.locator("#f-fault").inputValue()).toBe("Brakes squeal");
+    await page.locator("#b-back").click();
+    await dialog.getByRole("button", { name: "Discard changes" }).click();
+    await expect(page.locator("#v-list")).toBeVisible();
+  });
+
+  test("Escape in the edit dialog asks before discarding edits", async ({ page }) => {
+    await openPage(page, "pages/repairs.html");
+    await page.locator(".job-board-cards .rc-row").first().click();
+    await page.locator("#s-edit").click();
+    const modal = page.locator("#edit-job-modal");
+    await expect(modal).not.toHaveClass(/hidden/);
+    await page.waitForTimeout(400);
+    await page.locator("#edit-customer-name").fill("Changed Name");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#apr-message-dialog")).toBeVisible();
+    await page.locator("#apr-message-dialog").getByRole("button", { name: "Cancel" }).click();
+    await expect(modal).not.toHaveClass(/hidden/);
+    await page.keyboard.press("Escape");
+    await page.locator("#apr-message-dialog").getByRole("button", { name: "Discard changes" }).click();
+    await expect(modal).toHaveClass(/hidden/);
+  });
+});
