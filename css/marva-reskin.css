@@ -277,6 +277,14 @@ body :is(input,select,textarea,.form-control):not(:where(#glass-app-chrome *)):f
   border-color: var(--accent) !important;
   box-shadow: var(--focus-ring) !important;
 }
+/* Module pages carry their own !important field rules; the :is() with an id-weight argument keeps
+   the focus and error states visible on every page without editing each module. */
+body.dashboard-page :is(.main, #centric-field-state) :is(input,select,textarea):not(:where([type=checkbox],[type=radio],[type=range],[type=file])):is(:focus,:focus-visible) {
+  border-color: var(--accent) !important; box-shadow: var(--focus-ring) !important;
+}
+body.dashboard-page :is(.main, #centric-field-state) :is(input,select,textarea):is([aria-invalid="true"],.is-invalid,.invalid,:user-invalid) {
+  border-color: var(--danger) !important; box-shadow: 0 0 0 3px rgba(var(--danger-rgb), .25) !important;
+}
 body :is(input,select,textarea):not(:where(#glass-app-chrome *)):is([aria-invalid="true"],.is-invalid,.invalid,:user-invalid) {
   border-color: var(--danger) !important;
   box-shadow: 0 0 0 3px rgba(var(--danger-rgb), .25) !important;
