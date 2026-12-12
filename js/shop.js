@@ -202,7 +202,7 @@ async function loadParts() {
 
   if (error) {
     console.error("Error loading parts:", error);
-    tableBody.innerHTML = `<tr><td colspan="10" style="color:var(--danger)">Failed to load: ${error.message}</td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="9" class="empty-state" role="alert">Could not load parts: ${escapeHtml(error.message)}</td></tr>`;
     return;
   }
 
@@ -225,9 +225,12 @@ function refreshCategoryFilter(parts) {
   filter.value = categories.includes(selected) ? selected : "";
 }
 
+// Display only: dollar amounts with thousands separators.
+const usdText = value => "$" + Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 function renderPartsTable(data) {
   if (!data || data.length === 0) {
-    tableBody.innerHTML = `<tr><td colspan="10" style="color:var(--text-muted)">${allPartsData.length ? "No parts match your search" : "No parts yet — add your first one above"}</td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="9" class="empty-state">${allPartsData.length ? "No parts match your search" : "No parts yet — add your first one above"}</td></tr>`;
     return;
   }
 
@@ -237,22 +240,23 @@ function renderPartsTable(data) {
     const alertLevel = Number(p.minimum_stock || 0);
     const isLowStock = Number(p.quantity_in_stock) <= alertLevel;
     const stockClass = isLowStock ? "stock-low" : "stock-ok";
+    const quantity = Number(p.quantity_in_stock || 0);
+    const stockBadge = quantity < 1 ? '<span class="status-badge status-danger">Out of stock</span>' : isLowStock ? '<span class="status-badge status-warning">Low stock</span>' : "";
     const linked = currentPartSuppliers[p.id] || [];
     const supplierChips = linked.length
       ? linked.map(l => `<span class="supplier-chip ${l.is_preferred ? "preferred" : ""}">${l.is_preferred ? "★ " : ""}${escapeHtml(l.name)}</span>`).join("")
       : `<span style="color:var(--text-muted);">—</span>`;
     return `
       <tr data-part-id="${escapeHtml(p.id)}">
-        <td>${escapeHtml(p.name)}</td>
-        <td>${escapeHtml(p.part_number || "—")}</td>
-        <td><div class="part-description">${escapeHtml(p.description || "—")}</div></td>
-        <td>${escapeHtml(p.category || "—")}</td>
-        <td>$${Number(p.cost_price).toFixed(2)}</td>
-        <td>$${Number(p.selling_price).toFixed(2)}</td>
-        <td><span class="margin-badge">+$${margin.toFixed(2)} (${marginPct}%)</span></td>
-        <td class="${stockClass}">${p.quantity_in_stock}${alertLevel > 0 ? ` <small> / alert at ${Number.isInteger(alertLevel) ? alertLevel : alertLevel.toFixed(1)}</small>` : ""}</td>
-        <td>${supplierChips}</td>
-        <td><div class="part-row-actions"><button class="btn restock-part-btn" type="button" aria-label="Restock ${escapeHtml(p.name)}"><i data-lucide="package-plus"></i> Restock</button><button class="btn edit-part-btn" type="button" aria-label="Edit ${escapeHtml(p.name)}"><i data-lucide="pencil"></i></button><button class="btn part-delete-btn" type="button" aria-label="Delete ${escapeHtml(p.name)}"><i data-lucide="trash-2"></i> Delete</button></div></td>
+        <td data-label="Description"><div class="part-description">${escapeHtml(p.description || "—")}</div></td>
+        <td data-label="Model / part no."><strong>${escapeHtml(p.name)}</strong><span class="part-number doc-ref">${escapeHtml(p.part_number || "No part number")}</span></td>
+        <td data-label="Category">${escapeHtml(p.category || "—")}</td>
+        <td data-label="Cost" class="num">${usdText(p.cost_price)}</td>
+        <td data-label="Price + VAT" class="num">${usdText(p.selling_price)}</td>
+        <td data-label="Margin" class="num"><span class="margin-badge">+$${margin.toFixed(2)}<small> ${marginPct}%</small></span></td>
+        <td data-label="Stock" class="num ${stockClass}"><span class="stock-qty">${p.quantity_in_stock}</span>${alertLevel > 0 ? ` <small> / alert at ${Number.isInteger(alertLevel) ? alertLevel : alertLevel.toFixed(1)}</small>` : ""}${stockBadge}</td>
+        <td data-label="Suppliers">${supplierChips}</td>
+        <td class="actions"><div class="part-row-actions"><button class="btn restock-part-btn" type="button" aria-label="Restock ${escapeHtml(p.name)}" title="Restock part"><i data-lucide="package-plus"></i><span class="part-action-label">Restock</span></button><button class="btn edit-part-btn" type="button" aria-label="Edit ${escapeHtml(p.name)}" title="Edit part"><i data-lucide="pencil"></i></button><button class="btn part-delete-btn" type="button" aria-label="Delete ${escapeHtml(p.name)}" title="Delete part"><i data-lucide="trash-2"></i><span class="part-action-label">Delete</span></button></div></td>
       </tr>
     `;
   }).join("");
@@ -368,8 +372,8 @@ function renderLowStockAlert(parts) {
   if (!el) return;
   const lowStock = parts.filter(p => Number(p.minimum_stock || 0) > 0 && Number(p.quantity_in_stock || 0) <= Number(p.minimum_stock));
   el.innerHTML = lowStock.length
-    ? lowStock.map(p => `<div class="alert-row"><span>${escapeHtml(p.name)}</span><strong class="stock-low">${p.quantity_in_stock} left</strong></div>`).join("")
-    : `<span style="color:var(--text-muted); font-size:.85rem;">Stock levels are healthy.</span>`;
+    ? lowStock.map(p => `<div class="alert-row"><span>${escapeHtml(p.name)}</span><span class="alert-row__qty"><strong class="stock-low">${p.quantity_in_stock} left</strong> <span class="status-badge ${Number(p.quantity_in_stock || 0) < 1 ? "status-danger\">Out" : "status-warning\">Low"}</span></span></div>`).join("")
+    : `<p class="empty-state">Stock levels are healthy.</p>`;
 
   // Best-effort only — this fires while the tab is open, it's not a true
   // push notification (that needs a service worker + push server, which is

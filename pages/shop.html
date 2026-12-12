@@ -275,8 +275,8 @@
 
   <style id="catalogue-theme">
     /* Catalogue: description first, readable text */
-    #parts-table td:first-child { min-width: 240px; max-width: 360px; white-space: normal; font-weight: 600; color: var(--text, #eaf3ee); }
-    #parts-table td:first-child .part-description, #parts-table .part-description { color: inherit; font-size: .9rem; font-weight: 600; max-width: 360px; }
+    #parts-table td[data-label="Description"] { min-width: 200px; max-width: 300px; white-space: normal; font-weight: 600; color: var(--text, #eaf3ee); }
+    #parts-table td .part-description, #parts-table .part-description { color: inherit; font-size: .9rem; font-weight: 600; max-width: 360px; }
     /* Light mode (covers the common ways a theme can switch) */
     html[data-theme="light"] #parts-table td, html.light #parts-table td, body.light #parts-table td, body.light-theme #parts-table td, body[data-theme="light"] #parts-table td { color: #1f2937; }
     html[data-theme="light"] #parts-table .part-description, html.light #parts-table .part-description, body.light #parts-table .part-description, body.light-theme #parts-table .part-description, body[data-theme="light"] #parts-table .part-description { color: #111827; }
@@ -331,6 +331,7 @@ body.dashboard-page.module-shop .main :is(.table-wrap,.table-container,.table-re
 
 </style>
   <link rel="stylesheet" href="/css/marva-reskin.css?v=phase1">
+  <link rel="stylesheet" href="../css/modules.css?v=phase2">
 </head>
 <body class="dashboard-page dashboard-workshop module-shop">
   <div class="app-shell">
@@ -459,7 +460,7 @@ body.dashboard-page.module-shop .main :is(.table-wrap,.table-container,.table-re
           </div>
         </div>
         <div style="margin-top:14px;">
-          <button type="submit" class="btn btn--primary"><i data-lucide="plus"></i> Add Part</button>
+          <button type="submit" class="btn btn--primary" id="part-submit"><i data-lucide="plus"></i> Add Part</button>
         </div>
         </form>
       </section>
@@ -505,16 +506,15 @@ body.dashboard-page.module-shop .main :is(.table-wrap,.table-container,.table-re
         <table>
           <thead>
             <tr>
-              <th>Model</th>
-              <th>Part Number</th>
               <th>Description</th>
+              <th>Model / Part No.</th>
               <th>Category</th>
-              <th>Cost</th>
-              <th>Price + VAT</th>
-              <th>Margin</th>
-              <th>Stock</th>
+              <th class="num">Cost</th>
+              <th class="num">Price + VAT</th>
+              <th class="num">Margin</th>
+              <th class="num">Stock</th>
               <th>Suppliers</th>
-              <th></th>
+              <th><span class="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody id="parts-table">
@@ -617,31 +617,20 @@ body.dashboard-page.module-shop .main :is(.table-wrap,.table-container,.table-re
     </div>
   </div>
 
-  <script>
-    /* Parts catalogue: show Description as the first column (works with the rows shop.js renders). */
-    (function () {
-      var tbody = document.getElementById("parts-table");
-      if (!tbody) return;
-      var headRow = tbody.closest("table").querySelector("thead tr");
-      function fix() {
-        var ths = Array.prototype.slice.call(headRow.children);
-        var di = ths.findIndex(function (th) { return th.textContent.trim() === "Description"; });
-        if (di > 0) headRow.insertBefore(ths[di], headRow.firstElementChild);
-        Array.prototype.slice.call(tbody.children).forEach(function (tr) {
-          if (tr.dataset.descFirst || tr.children.length < 10) return;
-          tr.insertBefore(tr.children[2], tr.firstElementChild);
-          tr.dataset.descFirst = "1";
-        });
-      }
-      new MutationObserver(fix).observe(tbody, { childList: true });
-      fix();
-    })();
-  </script>
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script type="module" src="../js/auth.js"></script>
   <script type="module" src="../js/app.js"></script>
   <script type="module" src="../js/notifications.js?v=phase1"></script>
-  <script type="module" src="../js/shop.js"></script>
+  <script type="module" src="../js/shop.js?v=phase2"></script>
+<script type="module">
+  import { requiredHints } from "../js/form-ux.js?v=phase2";
+  requiredHints({ trigger: "part-submit", fields: [
+    { id: "part-name", message: "Enter the part name." },
+    { id: "part-qty", message: "Enter the opening quantity (0 or more)." },
+    { id: "part-cost", message: "Enter the cost per unit." },
+    { id: "part-price", message: "Enter the selling price." },
+  ] });
+</script>
   <script type="module" src="../js/job-part-purchases-shop.js"></script>
     <script>document.addEventListener("DOMContentLoaded", () => { if (window.lucide) lucide.createIcons(); });</script>
   <script type="module" src="../js/repair-pages-navigation.js?v=phase1"></script>

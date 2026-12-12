@@ -246,3 +246,62 @@ test.describe("Receipts & Invoices", () => {
     expect(await page.evaluate(() => getComputedStyle(document.querySelector("#v-build .job-build-actions")).position)).toBe("sticky");
   });
 });
+
+test.describe("Shop / Inventory", () => {
+  const parts = [
+    { id: "p1", name: "Front brake pad set", part_number: "BP-1001", category: "Suspension", description: "Toyota Hilux 2016+", cost_price: 32, selling_price: 55.5, quantity_in_stock: 2, minimum_stock: 3 },
+    { id: "p2", name: "Oil filter", part_number: "OF-22", category: "Engine Parts", cost_price: 4, selling_price: 1250, quantity_in_stock: 40, minimum_stock: 5 },
+    { id: "p3", name: "Headlight bulb H4", part_number: "H4-55", category: "Auto Electrical Parts", cost_price: 3, selling_price: 7.5, quantity_in_stock: 0, minimum_stock: 2 },
+  ];
+
+  test("catalogue rows keep header order, align money and label stock in words", async ({ page }) => {
+    await seed(page, { rows: { parts } });
+    await openPage(page, "pages/shop.html");
+    const heads = await page.locator("table:has(#parts-table) thead th").allTextContents();
+    expect(heads.map(t => t.trim()).filter(Boolean).slice(0, 3)).toEqual(["Description", "Model / Part No.", "Category"]);
+    const rows = page.locator("#parts-table tr");
+    await expect(rows).toHaveCount(3);
+    const labels = await rows.first().locator("td[data-label]").evaluateAll(cells => cells.map(c => c.dataset.label));
+    expect(labels.slice(0, 2)).toEqual(["Description", "Model / part no."]);
+    await expect(page.locator('#parts-table tr:has-text("Oil filter") td[data-label="Price + VAT"]')).toHaveText("$1,250.00");
+    await expect(page.locator('#parts-table tr:has-text("Front brake") .status-badge')).toHaveText("Low stock");
+    await expect(page.locator('#parts-table tr:has-text("Headlight") .status-badge')).toHaveText("Out of stock");
+    await expect(page.locator('#parts-table tr:has-text("Oil filter") .status-badge')).toHaveCount(0);
+    await expect(page.locator("#parts-table .edit-part-btn").first()).toHaveAttribute("aria-label", "Edit Front brake pad set");
+    expect(page.pageErrors).toEqual([]);
+  });
+
+  test("low-stock alerts carry a text badge, not colour alone", async ({ page }) => {
+    await seed(page, { rows: { parts } });
+    await openPage(page, "pages/shop.html");
+    const alerts = page.locator("#low-stock-alert .alert-row");
+    await expect(alerts).toHaveCount(2);
+    await expect(alerts.filter({ hasText: "Headlight" }).locator(".status-badge")).toHaveText("Out");
+    await expect(alerts.filter({ hasText: "Front brake" }).locator(".status-badge")).toHaveText("Low");
+  });
+
+  test("quick sale tiles show stock state and the add-part form flags missing fields", async ({ page }) => {
+    await seed(page, { rows: { parts } });
+    await openPage(page, "pages/shop.html");
+    await expect(page.locator(".quick-sale-product-card").first()).toBeVisible();
+    await expect(page.locator(".quick-sale-product-card .stock.low")).toHaveCount(1);
+    await page.locator("#part-submit").click();
+    await expect(page.locator("#part-name-error")).toBeVisible();
+    await expect(page.locator("#part-name")).toHaveAttribute("aria-invalid", "true");
+    await page.locator("#part-name").fill("Spark plug");
+    await expect(page.locator("#part-name-error")).toHaveText("");
+    await expect(page.locator("#part-name")).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  test("catalogue fits the laptop width and becomes cards on phones", async ({ page }) => {
+    await seed(page, { rows: { parts } });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openPage(page, "pages/shop.html");
+    const fit = await page.evaluate(() => { const t = document.getElementById("parts-table").closest("table"); return { over: t.scrollWidth - t.parentElement.clientWidth, w: t.parentElement.clientWidth, cells: [...t.tHead.rows[0].cells].map(c => Math.round(c.getBoundingClientRect().width)) }; });
+    expect(fit.over).toBeLessThanOrEqual(2);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    await expect(page.locator('#parts-table tr:first-child td[data-label="Stock"]')).toBeVisible();
+  });
+});
