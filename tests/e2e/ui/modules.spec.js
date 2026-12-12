@@ -117,3 +117,47 @@ test.describe("Repairs / Job Cards", () => {
     await expect(modal).toHaveClass(/hidden/);
   });
 });
+
+test.describe("Checklist / Vehicle inspection", () => {
+  test("required details are marked and explained beside each field", async ({ page }) => {
+    await openPage(page, "pages/checklist.html");
+    await page.locator("#new-checklist").click();
+    for (const id of ["customer-name-input", "vehicle-registration-input", "checked-by-input", "fuel", "odometer"]) {
+      await expect(page.locator("#" + id)).toHaveAttribute("aria-required", "true");
+    }
+    await page.evaluate(() => { const b = document.getElementById("save-checklist"); b.disabled = false; b.click(); });
+    await expect(page.locator("#odometer-error")).toHaveText(/odometer/i);
+    // The message sits in the same grid cell as its field
+    const sameCell = await page.evaluate(() => document.getElementById("odometer-error").parentElement.contains(document.getElementById("odometer")));
+    expect(sameCell).toBe(true);
+  });
+
+  test("a damaged part is labelled in words, not only by colour", async ({ page }) => {
+    await openPage(page, "pages/checklist.html");
+    await page.locator("#new-checklist").click();
+    const bonnet = page.locator("[data-part='bonnet']");
+    await expect(bonnet.locator(".vi-part-state")).toHaveText(/no damage/i);
+    await bonnet.click();
+    const picker = page.locator(".vi-part-dialog");
+    await expect(picker).toBeVisible();
+    await picker.getByText("Dent", { exact: true }).click();
+    await picker.locator("[data-save]").click();
+    await expect(bonnet).toHaveAttribute("data-condition", "Dent");
+    await expect(bonnet.locator(".vi-part-state")).toHaveText(/dent/i);
+    await expect(bonnet).toHaveAttribute("aria-label", /Dent/);
+  });
+
+  test("tabs report which list is shown and saved checklists show a status badge", async ({ page }) => {
+    await seed(page, { rows: { job_condition_reports: [
+      { id: "c1", checklist_number: 1001, status: "completed", confirmed_at: now, customer_name: "Tendai Moyo", vehicle_registration: "ABC 1234" },
+      { id: "c2", checklist_number: 1002, status: "draft", customer_name: "Rudo K", vehicle_registration: "XYZ 987" },
+    ] } });
+    await openPage(page, "pages/checklist.html");
+    await expect(page.locator("#tab-checklists")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".checklist-row .status-badge")).toHaveCount(2);
+    await expect(page.locator(".checklist-row .status-badge").first()).toHaveText("Completed");
+    await page.locator("#tab-drafts").click();
+    await expect(page.locator("#tab-drafts")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#tab-checklists")).toHaveAttribute("aria-pressed", "false");
+  });
+});

@@ -241,6 +241,7 @@ body.dashboard-page.module-checklist .main :is(.table-wrap,.table-container,.tab
 
 </style>
   <link rel="stylesheet" href="/css/marva-reskin.css?v=phase1">
+  <link rel="stylesheet" href="../css/modules.css?v=phase2">
   <link rel="stylesheet" href="../css/system-neumorphism.css?v=phase1">
 </head>
 <body class="dashboard-page dashboard-workshop module-checklist">
@@ -255,9 +256,9 @@ body.dashboard-page.module-checklist .main :is(.table-wrap,.table-container,.tab
       </header>
       <p id="page-message" class="message" role="status" aria-live="polite"></p>
       <section id="list-view" class="card">
-        <div class="actions" style="margin:0 0 14px">
-          <button id="tab-checklists" class="btn btn--primary" type="button">Checklists</button>
-          <button id="tab-drafts" class="btn btn--button-7" type="button">Drafts <span id="drafts-count"></span></button>
+        <div class="actions checklist-tabs" style="margin:0 0 14px" role="group" aria-label="Show">
+          <button id="tab-checklists" class="btn seg btn--primary" type="button" aria-pressed="true">Checklists</button>
+          <button id="tab-drafts" class="btn seg" type="button" aria-pressed="false">Drafts <span id="drafts-count"></span></button>
           <button id="print-blank-checklist" class="btn" type="button">Print blank checklist</button>
         </div>
         <div id="checklists-pane">
@@ -318,7 +319,18 @@ body.dashboard-page.module-checklist .main :is(.table-wrap,.table-container,.tab
 <script type="module" src="../js/notifications.js?v=phase1"></script>
 <script type="module" src="../js/repair-pages-navigation.js?v=phase1"></script>
   <script type="module" src="../js/dashboard-search.js"></script>
-<script type="module" src="../js/checklist.js?v=realistic-part-sprite-2"></script>
+<script type="module" src="../js/checklist.js?v=phase2"></script>
+<script type="module">
+  // Required inspection details: marked on the labels and explained beside the field when Complete is pressed.
+  import { requiredHints } from "../js/form-ux.js?v=phase2";
+  requiredHints({ trigger: "save-checklist", fields: [
+    { id: "customer-name-input", message: "Enter the customer name." },
+    { id: "vehicle-registration-input", message: "Enter the vehicle registration." },
+    { id: "checked-by-input", message: "Enter who completed the checklist." },
+    { id: "fuel", message: "Select the fuel level at drop-off." },
+    { id: "odometer", message: "Enter the odometer reading." },
+  ] });
+</script>
 <script defer src="../js/progressive-lists.js?v=numbered-pagination-popup-10-v2-20261123"></script>
 </body>
 </html>

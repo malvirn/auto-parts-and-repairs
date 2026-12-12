@@ -254,3 +254,70 @@ body.module-repairs #v-doc > .rc-bar #s-inv { margin-left: auto; }
   body.module-repairs #v-doc > .rc-bar #s-inv { margin-left: 0; }
   body.module-repairs #v-doc > .rc-bar > :is(#s-inv,#close-job-card,#mark-job-collected) { order: -1; flex: 1 1 100%; }
 }
+
+/* =====================================================================
+   C. CHECKLIST / VEHICLE INSPECTION
+   ===================================================================== */
+body.module-checklist .checklist-page .heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+body.module-checklist .checklist-page .heading h1 { margin: 0 0 var(--space-1); font: 700 var(--heading-xl)/1.15 var(--font-heading) !important; }
+body.module-checklist .checklist-page .heading p { margin: 0; color: var(--muted); }
+body.module-checklist .checklist-tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+body.module-checklist .checklist-tabs #print-blank-checklist { margin-left: auto; }
+
+/* Saved checklists: number, status badge, customer/vehicle, actions on the right */
+body.module-checklist .checklist-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-3) 0; border-bottom: 1px solid var(--border);
+}
+body.module-checklist .checklist-row:last-child { border-bottom: 0; }
+body.module-checklist .checklist-row .checklist-number { font: 600 var(--text-sm)/1.3 var(--font-mono); }
+body.module-checklist .checklist-row strong { display: inline-block; margin-top: var(--space-1); }
+body.module-checklist .checklist-row small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+body.module-checklist .checklist-row .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* Inspection details: labelled grid, required markers, inline messages */
+body.module-checklist #detail-view .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3) var(--space-4); }
+body.module-checklist #detail-view .fields > label { display: grid; gap: var(--space-1); color: var(--muted); font-size: 12px; font-weight: 600; }
+body.module-checklist .req { margin-left: 2px; color: var(--danger); font-weight: 700; }
+body.module-checklist .field-error { margin: 0; font-size: 12px; font-weight: 500; }
+/* Shared by every module that uses js/form-ux.js */
+body.dashboard-page .main .label-line { display: inline-flex; align-items: baseline; gap: 2px; color: inherit !important; }
+body.dashboard-page .main .req { margin-left: 2px; color: var(--danger); font-weight: 700; }
+body.dashboard-page .main label > .field-error { margin: 0; font-size: 12px; font-weight: 500; }
+body.module-checklist .inspection-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); margin: var(--space-4) 0; }
+body.module-checklist .inspection-strip > div { display: grid; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-2); }
+body.module-checklist .inspection-strip small { color: var(--muted); font: 600 var(--text-xs)/1.3 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
+body.module-checklist .inspection-strip strong { font-family: var(--font-mono); overflow-wrap: anywhere; }
+
+/* Parts grid: proportional tiles; damaged parts stand out by colour, fill AND a text label */
+body.module-checklist .vi-grid, body.module-repairs .vi-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important; gap: var(--space-3) !important; }
+.vi-part-card { min-height: 44px; border-radius: var(--radius-control) !important; }
+.vi-part-card.vi-photo-card { aspect-ratio: 4 / 3.4 !important; }
+.vi-part-card[data-condition="No Damage"] { border-color: var(--border-strong) !important; }
+.vi-part-card:not([data-condition="No Damage"]) { border-width: 3px !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--part-color) 22%, transparent); }
+.vi-part-card .vi-part-caption { background: var(--surface-2) !important; color: var(--text) !important; font: 600 12px/1.2 var(--font-body) !important; }
+.vi-part-card .vi-part-state {
+  display: block; flex: none; padding: 3px 4px 5px; background: var(--surface-2); color: var(--muted);
+  font: 600 11px/1.2 var(--font-mono); letter-spacing: .03em; text-align: center; text-transform: uppercase;
+}
+.vi-part-card:not([data-condition="No Damage"]) .vi-part-state { background: var(--part-color); color: #0A0A0A; }
+.vi-part-card.vi-photo-fallback .vi-part-icon { margin: auto; }
+.vi-part-card .vi-part-photo { color: transparent; font-size: 0; }
+.vi-legend { gap: var(--space-2) var(--space-4) !important; color: var(--muted) !important; font-size: 12px !important; }
+/* Condition picker: large touch targets, the chosen condition is obvious */
+.vi-part-dialog .vi-part-panel { border-radius: var(--radius-modal) var(--radius-modal) 0 0; background: var(--surface) !important; color: var(--text) !important; }
+.vi-part-dialog .vi-check-option { min-height: 48px; display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control); cursor: pointer; }
+.vi-part-dialog .vi-check-option:has(input:checked) { border: 2px solid var(--choice-color); background: color-mix(in srgb, var(--choice-color) 16%, transparent); font-weight: 700; }
+.vi-part-dialog .vi-check-option input { width: 20px; height: 20px; accent-color: var(--choice-color); }
+.vi-part-dialog .vi-part-actions button { min-height: var(--control-height); padding: 0 var(--space-4); border-radius: var(--radius-control); }
+
+/* Action row: primary on the right, destructive actions apart */
+body.module-checklist #detail-view .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+body.module-checklist #detail-view .actions #save-checklist { margin-left: auto; }
+body.module-checklist #confirm-label { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-2); }
+@media (max-width: 600px) {
+  body.module-checklist .vi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body.module-checklist #detail-view .actions > .btn { flex: 1 1 100%; }
+  body.module-checklist #detail-view .actions #save-checklist { order: -1; margin-left: 0; }
+  body.module-checklist .checklist-tabs #print-blank-checklist { margin-left: 0; }
+}

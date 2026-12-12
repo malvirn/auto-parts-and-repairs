@@ -187,7 +187,7 @@ function partCard(part,report,interactive){
  const entry=report?.parts?.[part.key]||{dmg:[]},condition=conditionFor(entry);
  const photoPart=part.key==="bonnet"||part.key==="roof"||part.key==="windscreen"||part.key.startsWith("wheel-")||part.key==="spare-wheel"||part.key.includes("headlight")||part.key.includes("fog-light")||part.key.includes("taillight")||part.key.includes("wing")||part.key.includes("quarter")||part.key.includes("mirror")||part.key.includes("bumper")||part.key==="grille"||part.key.includes("door")||part.key==="rear-glass"||part.key==="boot-lid"||part.key==="boot"||part.key.includes("side-skirt")||part.key==="boot-spoiler"||part.key.includes("plate-area");
  return `<button type="button" class="vi-part-card${photoPart?" vi-photo-card":""}" data-part="${esc(part.key)}" data-condition="${esc(condition)}" ${interactive?"":"disabled"} aria-label="${esc(part.name)}: ${esc(condition)}">
- ${partVisual(part)}${photoPart?`<span class="vi-part-caption">${esc(part.name)}</span>`:`<span class="vi-part-name">${esc(part.name)}</span><span class="vi-part-condition">${esc(condition==="No Damage"?condition:CONDITION_LABELS[condition]||condition)}</span>`}</button>`;
+ ${partVisual(part)}${photoPart?`<span class="vi-part-caption">${esc(part.name)}</span><span class="vi-part-state">${esc(condition==="No Damage"?"No damage":CONDITION_LABELS[condition]||condition)}</span>`:`<span class="vi-part-name">${esc(part.name)}</span><span class="vi-part-condition">${esc(condition==="No Damage"?condition:CONDITION_LABELS[condition]||condition)}</span>`}</button>`;
 }
 function summaryMarkup(parts,report){
  const marked=parts.filter(p=>report?.parts?.[p.key]?.dmg?.length).length;
@@ -201,6 +201,8 @@ export function mountVehicleInspectionDiagram(el,{parts,getReport,onSelect,inter
  <p class="vi-hotspot-hint">${interactive?"Select any silver vehicle part to change its condition. All parts start as No Damage.":"Vehicle part conditions recorded at drop-off."}</p>
  <div class="vi-summary">${summaryMarkup(parts,report)}</div></div>`;
  if(interactive)el.onclick=event=>{const card=event.target.closest("[data-part]");if(card)onSelect?.(card.dataset.part)};
+ // Third-party part photos can fail to load: fall back to the drawn icon instead of showing alt text.
+ el.querySelectorAll("img.vi-part-photo").forEach(img=>img.addEventListener("error",()=>{const card=img.closest("[data-part]");const part=parts.find(p=>p.key===card?.dataset.part);if(!part)return;card.classList.add("vi-photo-fallback");img.outerHTML=partIcon(part);},{once:true}));
 }
 export function vehicleDiagramSnapshot(parts,report){
  ensureStyles();return `<div class="vi-wrap"><div class="vi-grid">${parts.map(part=>partCard(part,report,false)).join("")}</div></div>`;
