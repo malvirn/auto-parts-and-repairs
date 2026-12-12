@@ -1,11 +1,15 @@
-// Test-only stand-in for supabase-js: a signed-in super admin and empty tables.
+// Test-only stand-in for supabase-js: a signed-in user (Super Admin unless window.__stubRole is set),
+// empty tables unless window.__stubRows seeds them, and failures for tables in window.__stubFail.
 (function () {
   const user = { id: "00000000-0000-0000-0000-000000000001", email: "admin@test.local", user_metadata: { full_name: "Test Admin" } };
   const session = { access_token: "test-token", refresh_token: "r", user, expires_at: Math.floor(Date.now() / 1000) + 3600 };
-  const rows = { profiles: [{ id: user.id, role: "super_admin", full_name: "Test Admin", is_active: true }] };
+  const role = window.__stubRole || "super_admin";
+  const rows = Object.assign({ profiles: [{ id: user.id, role, full_name: "Test Admin", is_active: true }] }, window.__stubRows || {});
+  const failing = window.__stubFail || [];
   function builder(table) {
     let single = false, maybe = false;
     const result = () => {
+      if (failing.includes(table)) return { data: null, error: { message: "Stubbed failure for " + table } };
       const data = rows[table] || [];
       if (single || maybe) return { data: data[0] || null, error: null };
       return { data, error: null, count: data.length };
@@ -32,7 +36,7 @@
           refreshSession: async () => ({ data: { session }, error: null }),
         },
         from: builder,
-        rpc: () => builder("rpc"),
+        rpc: name => builder("rpc:" + name),
         channel, removeChannel: () => {}, removeAllChannels: () => {},
         functions: { invoke: async () => ({ data: null, error: null }) },
         storage: { from: () => ({ upload: async () => ({}), getPublicUrl: () => ({ data: { publicUrl: "" } }), createSignedUrl: async () => ({ data: null }) }) },

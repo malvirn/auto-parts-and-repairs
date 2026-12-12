@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const supabaseStub = fs.readFileSync(path.join(here, "supabase-stub.js"), "utf8");
 const lucideStub = fs.readFileSync(path.join(here, "lucide-stub.js"), "utf8");
+const chartStub = fs.readFileSync(path.join(here, "chart-stub.js"), "utf8");
 
 export const AUTH_PAGES = [
   "index.html", "pages/accounting.html", "pages/cashbook.html", "pages/centric-intelligence.html",
@@ -18,12 +19,13 @@ export const AUTH_PAGES = [
 ];
 
 // Errors that come from the stub having no business data, not from the interface.
-export const DATA_ERRORS = [/exchange rate has not been set/i, /Cannot set properties of null \(setting 'textContent'\)/];
+export const DATA_ERRORS = [/exchange rate has not been set/i];
 
 export async function prepareContext(context, { theme = "dark" } = {}) {
   await context.route(/^https?:\/\/(?!localhost)/, route => route.fulfill({ status: 204, body: "" }));
   await context.route(/supabase-js|supabase\.js/, route => route.fulfill({ contentType: "text/javascript", body: supabaseStub }));
   await context.route(/lucide/, route => route.fulfill({ contentType: "text/javascript", body: lucideStub }));
+  await context.route(/npm\/chart\.js/, route => route.fulfill({ contentType: "text/javascript", body: chartStub }));
   await context.addInitScript(mode => {
     try {
       localStorage.setItem("sb-test-auth-token", "1");
@@ -56,3 +58,11 @@ export async function showModal(page, id) {
 }
 
 export { expect };
+
+// Seeds the stubbed Supabase client before the page loads: table rows, failing tables, signed-in role.
+export async function seed(page, { rows = {}, fail = [], role } = {}) {
+  await page.addInitScript(([r, f, roleName]) => {
+    window.__stubRows = r; window.__stubFail = f;
+    if (roleName) window.__stubRole = roleName;
+  }, [rows, fail, role || null]);
+}

@@ -17,6 +17,56 @@ let revenueChart = null;
 let payrollChart = null;
 let payrollProcessing = false;
 
+// ---------- Display helpers (formatting only; no calculation changes) ----------
+const moneyFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const countFormat = new Intl.NumberFormat("en-US");
+function money(value) {
+  const amount = Number(value) || 0;
+  return (amount < 0 ? "-$" : "$") + moneyFormat.format(Math.abs(amount));
+}
+function count(value) { return countFormat.format(Number(value) || 0); }
+function emptyState(message) { return `<p class="empty-state">${escapeHtml(message)}</p>`; }
+function cssToken(name, fallback) {
+  return getComputedStyle(document.body).getPropertyValue(name).trim() || fallback;
+}
+// Shared chart look: theme colours, money ticks, and a height set by CSS so charts stay readable on phones.
+function chartOptions() {
+  const muted = cssToken("--muted", "#A3A3A3");
+  const grid = cssToken("--border", "rgba(255,255,255,.14)");
+  return {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: item => money(item.parsed.y) } } },
+    scales: {
+      x: { ticks: { color: muted, maxRotation: 0, autoSkip: true }, grid: { display: false } },
+      y: { beginAtZero: true, ticks: { color: muted, callback: value => money(value).replace(/\.00$/, "") }, grid: { color: grid } },
+    },
+  };
+}
+// A chart with nothing to plot says so instead of showing empty axes.
+function chartEmpty(canvasId, isEmpty, message) {
+  const canvas = document.getElementById(canvasId);
+  const box = canvas?.closest(".chart-box") || canvas?.parentElement;
+  if (!box) return;
+  box.querySelector(".empty-state[data-chart-empty]")?.remove();
+  if (isEmpty) box.insertAdjacentHTML("beforeend", `<p class="empty-state" data-chart-empty>${escapeHtml(message)}</p>`);
+}
+function chartUnavailable(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  const box = canvas?.closest(".chart-box") || canvas?.parentElement;
+  if (box && !box.querySelector(".empty-state")) box.insertAdjacentHTML("beforeend", emptyState("The chart could not load. The figures above are still up to date."));
+}
+const CARD_GRIDS = ["operations-cards", "analytics-date-cards", "financial-cards", "summary-cards", "manager-cards"];
+function showAnalyticsError(message) {
+  CARD_GRIDS.forEach(id => {
+    const grid = document.getElementById(id);
+    if (!grid || !grid.hasAttribute("aria-busy")) return;
+    grid.removeAttribute("aria-busy");
+    grid.innerHTML = `<p class="empty-state empty-state--error" role="alert">${escapeHtml(message)}</p>`;
+  });
+}
+function markLoaded(el) { el?.removeAttribute("aria-busy"); }
+
 function analyticsBusinessDate(value = new Date()) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Africa/Harare", year: "numeric", month: "2-digit", day: "2-digit",
@@ -49,13 +99,13 @@ function renderDateOverview(jobs, receipts, jobParts) {
   const partsCost = rangeJobs.reduce((sum, job) => sum + Number(job.parts_cost || 0), 0);
   const rangePartLines = jobParts.filter(() => true).length;
   cards.innerHTML = `
-    <div class="stat-card"><div class="stat-card__label">Jobs Received</div><div class="stat-card__value">${rangeJobs.length}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Jobs Completed</div><div class="stat-card__value">${completed.length}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Money Billed</div><div class="stat-card__value">$${billed.toFixed(2)}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Money Collected</div><div class="stat-card__value">$${collected.toFixed(2)}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Labour Value</div><div class="stat-card__value">$${labour.toFixed(2)}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Parts Value</div><div class="stat-card__value">$${partsCost.toFixed(2)}</div></div>`;
-  summary.textContent = `${from === to ? `Today (${from})` : `Custom range ${from} to ${to}`}: ${rangeJobs.length} jobs received, ${completed.length} completed, $${collected.toFixed(2)} collected, $${Math.max(0, billed - collected).toFixed(2)} outstanding from completed billings.`;
+    <div class="stat-card"><div class="stat-card__label">Jobs Received</div><div class="stat-card__value">${count(rangeJobs.length)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Jobs Completed</div><div class="stat-card__value">${count(completed.length)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Money Billed</div><div class="stat-card__value">${money(billed)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Money Collected</div><div class="stat-card__value">${money(collected)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Labour Value</div><div class="stat-card__value">${money(labour)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Parts Value</div><div class="stat-card__value">${money(partsCost)}</div></div>`;
+  summary.textContent = `${from === to ? `Today (${from})` : `Custom range ${from} to ${to}`}: ${rangeJobs.length} jobs received, ${completed.length} completed, ${money(collected)} collected, ${money(Math.max(0, billed - collected))} outstanding from completed billings.`;
   void rangePartLines;
 }
 
@@ -233,6 +283,7 @@ async function loadAnalytics() {
   const failedLoad = loadResults.find(result => result.error);
   if (failedLoad) {
     console.error("Analytics load error:", failedLoad.error);
+    showAnalyticsError("These figures could not be loaded. Check your connection and refresh the page.");
     return;
   }
 
@@ -252,13 +303,14 @@ async function loadAnalytics() {
   renderOperationsCards(jobs, customers);
   renderManagerCards(jobs, mechanics, parts, receipts);
   renderFinancialCards(jobs, parts, receipts, payrollRuns);
-  renderRevenueChart(jobs);
+  try { renderRevenueChart(jobs); } catch (error) { console.warn("Revenue chart unavailable:", error); chartUnavailable("revenue-chart"); }
   renderMechanicLeaderboard(jobs, techNames);
   renderPartsLeaderboard(jobParts);
   renderTurnaround(jobs);
-  renderPayrollChart(payrollRuns);
+  try { renderPayrollChart(payrollRuns); } catch (error) { console.warn("Payroll chart unavailable:", error); chartUnavailable("payroll-chart"); }
   renderPayrollHistory(payrollRuns);
   renderDateOverview(jobs, receipts, jobParts);
+  CARD_GRIDS.forEach(id => markLoaded(document.getElementById(id)));
   const accountSearch = document.getElementById("checklist-account-search");
   if (accountSearch && !accountSearch.dataset.ready) {
     accountSearch.dataset.ready = "true";
@@ -281,10 +333,10 @@ function renderSummary(jobs) {
   const jobCount = jobs.length;
 
   summaryCards.innerHTML = `
-    <div class="stat-card"><div class="stat-card__label">Billed for Completed Repairs</div><div class="stat-card__value">$${revenue.toFixed(2)}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Parts Cost for Completed Repairs</div><div class="stat-card__value">$${cost.toFixed(2)}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Estimated Repair Margin</div><div class="stat-card__value">$${profit.toFixed(2)}</div><small>Completed repair billings less parts cost.</small></div>
-    <div class="stat-card"><div class="stat-card__label">Repair Jobs in System</div><div class="stat-card__value">${jobCount}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Billed for Completed Repairs</div><div class="stat-card__value">${money(revenue)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Parts Cost for Completed Repairs</div><div class="stat-card__value">${money(cost)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Estimated Repair Margin</div><div class="stat-card__value">${money(profit)}</div><small>Completed repair billings less parts cost.</small></div>
+    <div class="stat-card"><div class="stat-card__label">Repair Jobs in System</div><div class="stat-card__value">${count(jobCount)}</div></div>
   `;
 }
 
@@ -294,10 +346,10 @@ function renderOperationsCards(jobs, customers) {
   const readyForPickup = jobs.filter(j => ["Processed", "Ready for Pickup"].includes(j.status)).length;
 
   operationsCards.innerHTML = `
-    <div class="stat-card"><div class="stat-card__label">Active Jobs</div><div class="stat-card__value">${active.length}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Awaiting Parts</div><div class="stat-card__value">${awaitingParts}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Ready for Pickup</div><div class="stat-card__value">${readyForPickup}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Customers Registered</div><div class="stat-card__value">${customers.length}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Active Jobs</div><div class="stat-card__value">${count(active.length)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Awaiting Parts</div><div class="stat-card__value">${count(awaitingParts)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Ready for Pickup</div><div class="stat-card__value">${count(readyForPickup)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Customers Registered</div><div class="stat-card__value">${count(customers.length)}</div></div>
   `;
 }
 
@@ -311,11 +363,11 @@ function renderManagerCards(jobs, mechanics, parts, receipts) {
   const activeMechanics = mechanics.filter(m => m.is_active !== false).length;
 
   managerCards.innerHTML = `
-    <div class="stat-card"><div class="stat-card__label">Active Mechanics</div><div class="stat-card__value">${activeMechanics}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Low Stock Parts</div><div class="stat-card__value">${lowStock}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Completed Jobs Without a Receipt</div><div class="stat-card__value">${outstandingJobs}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Customer Payments Recorded</div><div class="stat-card__value">$${revenue.toFixed(2)}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Repair Labour Billed</div><div class="stat-card__value">$${labour.toFixed(2)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Active Mechanics</div><div class="stat-card__value">${count(activeMechanics)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Low Stock Parts</div><div class="stat-card__value">${count(lowStock)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Completed Jobs Without a Receipt</div><div class="stat-card__value">${count(outstandingJobs)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Customer Payments Recorded</div><div class="stat-card__value">${money(revenue)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Repair Labour Billed</div><div class="stat-card__value">${money(labour)}</div></div>
   `;
 }
 
@@ -334,14 +386,14 @@ function renderFinancialCards(jobs, parts, receipts, payrollRuns) {
   const netProfit = grossProfit - payrollThisMonth;
 
   financialCards.innerHTML = `
-    <div class="stat-card"><div class="stat-card__label">Receipts Issued</div><div class="stat-card__value">${receipts.length}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Completed Repair Billings</div><div class="stat-card__value">$${billed.toFixed(2)}</div><small>Job totals for finished repairs.</small></div>
-    <div class="stat-card"><div class="stat-card__label">Customer Payments Received</div><div class="stat-card__value">$${collected.toFixed(2)}</div><small>Total recorded receipt payments.</small></div>
-    <div class="stat-card"><div class="stat-card__label">Estimated Balance on Completed Repairs</div><div class="stat-card__value">$${outstandingAmount.toFixed(2)}</div><small>Completed repair billings less repair-job receipts only.</small></div>
-    <div class="stat-card"><div class="stat-card__label">Inventory Value (cost)</div><div class="stat-card__value">$${inventoryValue.toFixed(2)}</div></div>
-    <div class="stat-card"><div class="stat-card__label">Estimated Gross Profit</div><div class="stat-card__value">$${grossProfit.toFixed(2)}</div><small>Completed repair billings less parts cost.</small></div>
-    <div class="stat-card"><div class="stat-card__label">Payroll (this month)</div><div class="stat-card__value">$${payrollThisMonth.toFixed(2)}</div>${!thisMonthRun ? '<div style="font-size:.72rem;color:var(--text-muted);">Not yet processed</div>' : ""}</div>
-    <div class="stat-card"><div class="stat-card__label">Estimated Profit After This Month's Payroll</div><div class="stat-card__value">$${netProfit.toFixed(2)}</div><small>Does not include other workshop expenses.</small></div>
+    <div class="stat-card"><div class="stat-card__label">Receipts Issued</div><div class="stat-card__value">${count(receipts.length)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Completed Repair Billings</div><div class="stat-card__value">${money(billed)}</div><small>Job totals for finished repairs.</small></div>
+    <div class="stat-card"><div class="stat-card__label">Customer Payments Received</div><div class="stat-card__value">${money(collected)}</div><small>Total recorded receipt payments.</small></div>
+    <div class="stat-card"><div class="stat-card__label">Estimated Balance on Completed Repairs</div><div class="stat-card__value">${money(outstandingAmount)}</div><small>Completed repair billings less repair-job receipts only.</small></div>
+    <div class="stat-card"><div class="stat-card__label">Inventory Value (cost)</div><div class="stat-card__value">${money(inventoryValue)}</div></div>
+    <div class="stat-card"><div class="stat-card__label">Estimated Gross Profit</div><div class="stat-card__value">${money(grossProfit)}</div><small>Completed repair billings less parts cost.</small></div>
+    <div class="stat-card"><div class="stat-card__label">Payroll (this month)</div><div class="stat-card__value">${money(payrollThisMonth)}</div>${!thisMonthRun ? '<div style="font-size:.72rem;color:var(--text-muted);">Not yet processed</div>' : ""}</div>
+    <div class="stat-card"><div class="stat-card__label">Estimated Profit After This Month's Payroll</div><div class="stat-card__value">${money(netProfit)}</div><small>Does not include other workshop expenses.</small></div>
   `;
 }
 
@@ -372,14 +424,15 @@ function renderRevenueChart(jobs) {
       datasets: [{
         label: "Completed Repair Billings ($)",
         data: revenueByMonth,
-        borderColor: "#4f8cf7",
-        backgroundColor: "rgba(79,140,247,0.12)",
+        borderColor: cssToken("--accent", "#5FE0A0"),
+        backgroundColor: `rgba(${cssToken("--accent-rgb", "95,224,160")},0.14)`,
         fill: true,
         tension: 0.3,
       }],
     },
-    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } },
+    options: chartOptions(),
   });
+  chartEmpty("revenue-chart", revenueByMonth.every(value => !value), "No completed repair billings in the last six months.");
 }
 
 function renderMechanicLeaderboard(jobs, techNames) {
@@ -395,14 +448,14 @@ function renderMechanicLeaderboard(jobs, techNames) {
   const sorted = Object.entries(stats).sort((a, b) => b[1].revenue - a[1].revenue).slice(0, 5);
 
   if (sorted.length === 0) {
-    mechanicBoard.innerHTML = `<div style="color:var(--text-muted)">No completed jobs yet</div>`;
+    mechanicBoard.innerHTML = emptyState("No completed jobs yet.");
     return;
   }
 
   mechanicBoard.innerHTML = sorted.map(([name, s], i) => `
     <div class="leaderboard-row">
       <span><span class="rank-badge">${i + 1}</span>${escapeHtml(name)}</span>
-      <span>${s.count} jobs — $${s.revenue.toFixed(2)}</span>
+      <span>${s.count} jobs — ${money(s.revenue)}</span>
     </div>
   `).join("");
 }
@@ -418,14 +471,14 @@ function renderPartsLeaderboard(jobParts) {
   const sorted = Object.entries(stats).sort((a, b) => b[1].qty - a[1].qty).slice(0, 5);
 
   if (sorted.length === 0) {
-    partsBoard.innerHTML = `<div style="color:var(--text-muted)">No parts sold yet</div>`;
+    partsBoard.innerHTML = emptyState("No parts sold yet.");
     return;
   }
 
   partsBoard.innerHTML = sorted.map(([name, s], i) => `
     <div class="leaderboard-row">
       <span><span class="rank-badge">${i + 1}</span>${escapeHtml(name)}</span>
-      <span>${s.qty} sold — $${s.revenue.toFixed(2)}</span>
+      <span>${s.qty} sold — ${money(s.revenue)}</span>
     </div>
   `).join("");
 }
@@ -474,7 +527,7 @@ async function loadPayrollSection(technicians) {
 
   if (existingRun) {
     banner.classList.add("processed");
-    note.textContent = `Processed ${new Date(existingRun.processed_at).toLocaleDateString()} — $${Number(existingRun.total_amount).toFixed(2)} paid out.`;
+    note.textContent = `Processed ${new Date(existingRun.processed_at).toLocaleDateString()} — ${money(Number(existingRun.total_amount))} paid out.`;
     btn.disabled = true;
     btn.innerHTML = `<i data-lucide="check"></i> Already Processed`;
   } else {
@@ -536,7 +589,7 @@ async function processPayrollOnce(technicians, year, month, payDate) {
   window.aprToast?.(
     "Payroll processed",
     "success",
-    `${Number(run?.total_amount || 0).toFixed(2)} net across ${Number(run?.employee_count || active.length)} employee(s). Ledger and commission records were saved together.`
+    `${money(run?.total_amount || 0)} net across ${Number(run?.employee_count || active.length)} employee(s). Ledger and commission records were saved together.`
   );
   loadAnalytics();
 }
@@ -548,18 +601,19 @@ function renderPayrollChart(payrollRuns) {
   if (payrollChart) payrollChart.destroy();
   payrollChart = new Chart(ctx, {
     type: "bar",
-    data: { labels, datasets: [{ label: "Payroll ($)", data, backgroundColor: "#4f8cf7" }] },
-    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } },
+    data: { labels, datasets: [{ label: "Payroll ($)", data, backgroundColor: cssToken("--accent", "#5FE0A0"), borderRadius: 6, maxBarThickness: 42 }] },
+    options: chartOptions(),
   });
+  chartEmpty("payroll-chart", !data.length, "No payroll runs yet.");
 }
 
 function renderPayrollHistory(payrollRuns) {
   const el = document.getElementById("payroll-history");
-  if (!payrollRuns.length) { el.innerHTML = `<div style="color:var(--text-muted)">No payroll runs yet</div>`; return; }
+  if (!payrollRuns.length) { el.innerHTML = emptyState("No payroll runs yet."); return; }
   el.innerHTML = [...payrollRuns].reverse().map(r => `
     <div class="leaderboard-row">
       <span>${new Date(r.year, r.month - 1, 1).toLocaleString("default", { month: "long", year: "numeric" })}</span>
-      <span>$${Number(r.total_amount).toFixed(2)} · paid ${new Date(r.pay_date).toLocaleDateString()}</span>
+      <span>${money(Number(r.total_amount))} · paid ${new Date(r.pay_date).toLocaleDateString()}</span>
     </div>
   `).join("");
 }
@@ -573,7 +627,10 @@ function escapeHtml(str) {
 function startAnalyticsAfterAccess() {
   if (document.body.dataset.analyticsStarted === "true") return;
   document.body.dataset.analyticsStarted = "true";
-  loadAnalytics().catch(error => console.error("Analytics failed to load:", error));
+  loadAnalytics().catch(error => {
+    console.error("Analytics failed to load:", error);
+    showAnalyticsError("These figures could not be loaded. Check your connection and refresh the page.");
+  });
 }
 
 if (document.body.dataset.role) startAnalyticsAfterAccess();

@@ -1,0 +1,136 @@
+/* =====================================================================
+   CENTRIC MODULE LAYOUTS (Phase 2)
+   Page-level layout for the high-traffic modules, built only on the tokens
+   in css/theme-tokens.css and the shared components in css/marva-reskin.css.
+   Loaded after marva-reskin.css. One section per module; no new colours,
+   components or identity. Data, IDs and script hooks are untouched.
+   ===================================================================== */
+
+/* ---- Shared page patterns used by every module below ---- */
+body.dashboard-page .main .page-section + .page-section { margin-top: var(--space-6); }
+body.dashboard-page .main .section-heading {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+body.dashboard-page .main .section-heading h2 {
+  display: flex; align-items: center; gap: var(--space-2); margin: 2px 0 0;
+  font: 600 var(--heading-md)/1.3 var(--font-heading) !important; letter-spacing: -.01em;
+}
+body.dashboard-page .main .section-heading .section-heading-icon,
+body.dashboard-page .main .section-heading h2 > i:first-child { width: 18px; height: 18px; color: var(--muted); }
+body.dashboard-page .main .section-kicker {
+  margin: 0; color: var(--muted) !important; font: 600 var(--text-xs)/1.3 var(--font-mono) !important;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+body.dashboard-page .main .section-note { color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+/* Empty, loading and error states */
+body.dashboard-page .main .empty-state {
+  margin: 0; padding: var(--space-5) var(--space-4); border: 1px dashed var(--border); border-radius: var(--radius-card);
+  color: var(--muted); font-size: var(--text-sm); text-align: center;
+}
+body.dashboard-page .main .empty-state--error { border-color: rgba(var(--danger-rgb), .5); color: var(--danger); }
+body.dashboard-page .main .stat-card--skeleton {
+  min-height: 96px;
+  background: linear-gradient(100deg, var(--surface) 30%, var(--surface-2) 50%, var(--surface) 70%) !important;
+  background-size: 300% 100% !important;
+}
+/* Money and references read in the mono face with aligned figures */
+body.dashboard-page .main :is(.stat-card__value,.money,.amount,.doc-ref,.ref,.reference) { font-family: var(--font-mono) !important; font-variant-numeric: tabular-nums; }
+
+/* =====================================================================
+   A. DASHBOARD
+   ===================================================================== */
+body.module-home .hero {
+  min-height: 0 !important; margin: 0 0 var(--space-5) !important; padding: 0 !important;
+  border: 0 !important; background: none !important; box-shadow: none !important;
+}
+body.module-home .hero::after, body.module-home .hero-bg { display: none !important; }
+body.module-home .hero-copy { padding: 0 !important; }
+body.module-home .hero .welcome {
+  margin: 0 0 var(--space-1); color: var(--muted) !important; font: 600 var(--text-xs)/1.3 var(--font-mono) !important;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+body.module-home .hero-title {
+  margin: 0 0 var(--space-1) !important; font: 700 var(--heading-xl)/1.15 var(--font-heading) !important;
+  letter-spacing: -.02em; text-shadow: none !important; color: var(--text) !important;
+}
+body.module-home .hero-title em { font-style: normal; color: var(--accent) !important; }
+body.module-home .hero-lede { margin: 0 !important; color: var(--muted) !important; font-size: var(--text-md) !important; text-shadow: none !important; }
+body.module-home .hero .accent-bar { display: none; }
+
+/* KPI cards */
+body.module-home .dash-content .card-grid {
+  display: grid !important; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important; gap: var(--space-3) !important;
+}
+body.module-home .dash-content .stat-card {
+  display: flex; flex-direction: column; gap: var(--space-2); min-width: 0;
+  padding: var(--space-4) !important; transform: none !important;
+}
+body.module-home .dash-content .stat-card__label {
+  color: var(--muted) !important; font: 600 var(--text-xs)/1.35 var(--font-mono) !important; letter-spacing: .06em; text-transform: uppercase;
+}
+body.module-home .dash-content .stat-card__value {
+  margin: 0 !important; color: var(--text) !important; font: 600 24px/1.15 var(--font-mono) !important;
+  overflow-wrap: anywhere;
+}
+body.module-home .dash-content .stat-card small { color: var(--muted); font-size: 12px; line-height: 1.4; }
+/* "Right now" is the first thing to read: larger figures, accent edge */
+body.module-home .dash-section--primary .stat-card { box-shadow: inset 0 2px 0 var(--accent) !important; }
+body.module-home .dash-content { max-width: none !important; margin: 0 !important; padding: 0 !important; }
+body.module-home .dash-section--primary .stat-card__value { font-size: 32px !important; }
+
+/* Date range controls sit beside the heading and wrap under it on narrow screens */
+body.module-home .analytics-date-controls { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+body.module-home .analytics-date-controls label { display: grid; gap: var(--space-1); min-width: 150px; color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+body.module-home #analytics-date-summary { margin-top: var(--space-3); }
+
+/* Checklist lookup: one compact search bar */
+body.module-home .analytics-account-search {
+  display: flex !important; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3);
+  padding: var(--space-4) !important; border: 1px solid var(--border) !important; border-radius: var(--radius-card) !important;
+  background: var(--surface) !important; box-shadow: none !important;
+}
+body.module-home .analytics-account-search label { display: grid; flex: 1 1 220px; gap: var(--space-1); color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
+
+/* Charts and leaderboards */
+body.module-home .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--space-4); }
+body.module-home .chart-card { min-width: 0; padding: var(--space-4) !important; }
+body.module-home .chart-card h3 { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-3); font: 600 var(--heading-sm)/1.3 var(--font-heading); }
+body.module-home .chart-card h3 .chart-heading-icon { width: 16px; height: 16px; color: var(--muted); }
+body.module-home .chart-box { position: relative; height: 240px; }
+body.module-home .chart-box canvas { width: 100% !important; height: 100% !important; }
+body.module-home .chart-box .empty-state { position: absolute; inset: 0; display: grid; place-items: center; background: var(--surface); }
+body.module-home #turnaround-stat { color: var(--text) !important; font: 600 32px/1.15 var(--font-mono) !important; }
+body.module-home .leaderboard-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-3) 0; border-bottom: 1px solid var(--border); font-size: var(--text-sm);
+}
+body.module-home .leaderboard-row:last-child { border-bottom: 0; }
+body.module-home .leaderboard-row > span:first-child { display: flex; align-items: center; gap: var(--space-2); min-width: 0; overflow-wrap: anywhere; }
+body.module-home .leaderboard-row > span:last-child { color: var(--muted); font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+body.module-home .rank-badge {
+  display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--surface-2); color: var(--text); font: 600 11px/1 var(--font-mono);
+}
+body.module-home #payroll-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
+  margin-bottom: var(--space-4); padding: var(--space-4) !important;
+}
+body.module-home #payroll-banner .due-date { font: 600 var(--heading-md)/1.3 var(--font-heading); }
+body.module-home #payroll-banner .due-note { color: var(--muted); font-size: var(--text-sm); }
+
+@media (max-width: 760px) {
+  body.module-home .dash-content .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  body.module-home .dash-content .stat-card__value { font-size: 20px !important; }
+  body.module-home .dash-section--primary .stat-card__value { font-size: 26px !important; }
+  body.module-home .analytics-date-controls { width: 100%; }
+  body.module-home .analytics-date-controls label { flex: 1 1 0; min-width: 0; }
+  body.module-home .analytics-date-controls input { width: 100%; min-width: 0; }
+  body.module-home .chart-box { height: 200px; }
+}
+@media (max-width: 400px) {
+  body.module-home .dash-content .stat-card { padding: var(--space-3) !important; }
+  body.module-home .dash-content .stat-card__value { font-size: 18px !important; }
+  body.module-home .dash-section--primary .stat-card__value { font-size: 24px !important; }
+  body.module-home .leaderboard-row { flex-wrap: wrap; }
+}
