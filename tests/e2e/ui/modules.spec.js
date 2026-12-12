@@ -211,3 +211,38 @@ test.describe("Quotations", () => {
     expect(report.right).toBeLessThanOrEqual(report.vw);
   });
 });
+
+const DOCS = {
+  invoices: [{ id: "i1", invoice_number: "INV-0007", customer_name: "Tendai Moyo", status: "partially_paid", total: 1500, amount_paid: 500, created_at: "2026-12-10T08:00:00Z", items: [{ d: "Brake pads", q: 1, p: 1500 }] }],
+  receipts: [{ id: "r1", receipt_number: "RC-0101", amount: 250.75, payment_method: "Cash", issued_at: "2026-12-11T08:00:00Z", customer_name: "Rudo K", items: [] }],
+};
+
+test.describe("Receipts & Invoices", () => {
+  test.beforeEach(async ({ page }) => { await seed(page, { rows: DOCS }); });
+
+  test("each row names its document type and status, and opens from the keyboard", async ({ page }) => {
+    await openPage(page, "pages/receipts.html");
+    const receipt = page.locator(".doc-row--receipt").first();
+    await expect(receipt.locator(".doc-type")).toHaveText("Receipt");
+    await expect(receipt.locator(".status-badge")).toHaveText(/paid/i);
+    await page.locator("[data-tab='invoices']").click();
+    const invoice = page.locator(".doc-row--invoice").first();
+    await expect(invoice.locator(".doc-type")).toHaveText("Invoice");
+    await expect(invoice.locator(".status-badge")).toHaveText(/partially paid/i);
+    await expect(invoice.locator(".rc-amt")).toHaveText(/Balance due/);
+    await invoice.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#v-doc")).toBeVisible();
+    await expect(page.locator("#customer-credit-panel")).toBeHidden();
+  });
+
+  test("the invoice builder has numbered sections, labels and named line-item fields", async ({ page }) => {
+    await openPage(page, "pages/receipts.html");
+    await page.locator("#new-inv").click();
+    await expect(page.locator("#v-build .job-step legend")).toHaveCount(3);
+    for (const name of ["Customer name", "Discount ($)", "Due date"]) await expect(page.getByLabel(name, { exact: true })).toBeVisible();
+    await expect(page.locator("#items input[aria-label='Quantity']").first()).toBeVisible();
+    await expect(page.locator("#customer-credit-panel")).toBeHidden();
+    expect(await page.evaluate(() => getComputedStyle(document.querySelector("#v-build .job-build-actions")).position)).toBe("sticky");
+  });
+});

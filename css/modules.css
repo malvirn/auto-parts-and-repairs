@@ -200,66 +200,66 @@ body.module-repairs .job-board-cards .rc-row--closed { opacity: .72; }
 body.module-repairs .job-board-empty { margin: 0; padding: var(--space-4) var(--space-2); color: var(--muted); font-size: var(--text-sm); text-align: center; }
 
 /* Builder: section bar, numbered fieldsets, visible labels */
-body.module-repairs .job-steps {
+:is(body.module-repairs, body.module-receipts) .job-steps {
   position: sticky; top: calc(var(--shell-content-top) - var(--space-3)); z-index: 5;
   display: flex; gap: var(--space-2); margin: var(--space-4) 0 var(--space-2); padding: var(--space-2);
   overflow-x: auto; scrollbar-width: none;
   border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface);
 }
-body.module-repairs .job-steps a {
+:is(body.module-repairs, body.module-receipts) .job-steps a {
   display: inline-flex; align-items: center; gap: var(--space-2); flex: none; min-height: 40px; padding: 0 var(--space-3);
   border: 1px solid transparent; border-radius: var(--radius-pill); color: var(--muted); text-decoration: none;
   font: 600 var(--text-sm)/1 var(--font-body);
 }
-body.module-repairs .job-steps a > span {
+:is(body.module-repairs, body.module-receipts) .job-steps a > span {
   display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid var(--border-strong); border-radius: 50%;
   font: 600 11px/1 var(--font-mono);
 }
-body.module-repairs .job-steps a[aria-current="step"] { border-color: rgba(var(--accent-rgb), .55); background: rgba(var(--accent-rgb), .12); color: var(--text); }
-body.module-repairs .job-steps a[data-complete] > span { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-size: 0; }
-body.module-repairs .job-steps a[data-complete] > span::before { content: "✓"; font-size: 12px; }
+:is(body.module-repairs, body.module-receipts) .job-steps a[aria-current="step"] { border-color: rgba(var(--accent-rgb), .55); background: rgba(var(--accent-rgb), .12); color: var(--text); }
+:is(body.module-repairs, body.module-receipts) .job-steps a[data-complete] > span { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-size: 0; }
+:is(body.module-repairs, body.module-receipts) .job-steps a[data-complete] > span::before { content: "✓"; font-size: 12px; }
 body.module-repairs .job-required-note { margin: 0 0 var(--space-3); color: var(--muted); font-size: 12px; }
-body.module-repairs .req { margin-left: 2px; color: var(--danger); font-weight: 700; }
+:is(body.module-repairs, body.module-receipts) .req { margin-left: 2px; color: var(--danger); font-weight: 700; }
 
-body.module-repairs .rc-form { display: grid !important; gap: var(--space-4) !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
-body.module-repairs .rc-build { padding: 0 !important; border: 0 !important; background: transparent !important; }
-body.module-repairs .job-step {
+:is(body.module-repairs, body.module-receipts) .rc-form { display: grid !important; gap: var(--space-4) !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+:is(body.module-repairs, body.module-receipts) .rc-build { padding: 0 !important; border: 0 !important; background: transparent !important; }
+:is(body.module-repairs, body.module-receipts) .job-step {
   min-width: 0; margin: 0; padding: var(--space-4) var(--space-4) var(--space-5);
   display: grid; gap: var(--space-3);
   border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface);
   scroll-margin-top: calc(var(--shell-content-top) + 64px);
 }
-body.module-repairs .job-step > legend {
+:is(body.module-repairs, body.module-receipts) .job-step > legend {
   display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); margin-left: calc(-1 * var(--space-2));
   font: 600 var(--heading-sm)/1.3 var(--font-heading);
 }
-body.module-repairs .job-step__num {
+:is(body.module-repairs, body.module-receipts) .job-step__num {
   display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
   background: var(--surface-2); border: 1px solid var(--border-strong); font: 600 12px/1 var(--font-mono);
 }
-body.module-repairs .job-step__hint { margin: calc(-1 * var(--space-2)) 0 0; color: var(--muted); font-size: 12px; }
-body.module-repairs .rc-form label { margin: 0 !important; color: var(--muted); font-size: 12px; font-weight: 600; }
-body.module-repairs .rc-form label:has(> input, > select, > textarea) { display: grid; gap: var(--space-1); }
-body.module-repairs .rc-form label:has(> input[type=checkbox]) { display: flex; align-items: center; gap: var(--space-2); color: var(--text); font-size: var(--text-sm); }
-body.module-repairs .rc-form [hidden] { display: none !important; }
-body.module-repairs .rc-form .two:not([hidden]) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: var(--space-3) !important; align-items: end; }
-body.module-repairs .rc-form .label-line { display: inline-flex; gap: 2px; }
+:is(body.module-repairs, body.module-receipts) .job-step__hint { margin: calc(-1 * var(--space-2)) 0 0; color: var(--muted); font-size: 12px; }
+:is(body.module-repairs, body.module-receipts) .rc-form label { margin: 0 !important; color: var(--muted); font-size: 12px; font-weight: 600; }
+:is(body.module-repairs, body.module-receipts) .rc-form label:has(> input, > select, > textarea) { display: grid; gap: var(--space-1); }
+:is(body.module-repairs, body.module-receipts) .rc-form label:has(> input[type=checkbox]) { display: flex; align-items: center; gap: var(--space-2); color: var(--text); font-size: var(--text-sm); }
+:is(body.module-repairs, body.module-receipts) .rc-form [hidden] { display: none !important; }
+:is(body.module-repairs, body.module-receipts) .rc-form .two:not([hidden]) { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: var(--space-3) !important; align-items: end; }
+:is(body.module-repairs, body.module-receipts) .rc-form .label-line { display: inline-flex; gap: 2px; }
 body.module-repairs .rc-build:not(:has(> .build-inspection:not([hidden]))) { grid-template-columns: minmax(0, 1fr) !important; }
-body.module-repairs .rc-form .field-error { margin: calc(-1 * var(--space-2)) 0 0; font-size: 12px; }
-body.module-repairs .job-build-actions {
+:is(body.module-repairs, body.module-receipts) .rc-form .field-error { margin: calc(-1 * var(--space-2)) 0 0; font-size: 12px; }
+:is(body.module-repairs, body.module-receipts) .job-build-actions {
   position: sticky; bottom: 0; z-index: 4;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3);
   margin: 0 calc(-1 * var(--space-1)); padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-2);
   box-shadow: 0 -10px 24px rgba(var(--shade-rgb), .35);
 }
-body.module-repairs .job-build-actions .section-note { flex: 1 1 260px; margin: 0; }
+:is(body.module-repairs, body.module-receipts) .job-build-actions .section-note { flex: 1 1 260px; margin: 0; }
 body.module-repairs .build-inspection { border-radius: var(--radius-card) !important; scroll-margin-top: calc(var(--shell-content-top) + 64px); }
 @media (max-width: 600px) {
-  body.module-repairs .rc-form .two { grid-template-columns: minmax(0, 1fr) !important; }
-  body.module-repairs .job-step { padding: var(--space-3) var(--space-3) var(--space-4); }
-  body.module-repairs .job-build-actions #save { flex: 1 1 100%; }
-  body.module-repairs .job-build-actions .section-note { display: none; }
+  :is(body.module-repairs, body.module-receipts) .rc-form .two { grid-template-columns: minmax(0, 1fr) !important; }
+  :is(body.module-repairs, body.module-receipts) .job-step { padding: var(--space-3) var(--space-3) var(--space-4); }
+  :is(body.module-repairs, body.module-receipts) .job-build-actions #save { flex: 1 1 100%; }
+  :is(body.module-repairs, body.module-receipts) .job-build-actions .section-note { display: none; }
 }
 
 /* Job card detail: payment summary and grouped actions */
@@ -396,3 +396,56 @@ body.module-quotations .quotation-search-filters > label { display: grid; flex: 
 body.module-quotations .main > .page-section { padding: 22px !important; }
 @media (max-width: 760px) { body.module-quotations .main > .page-section { padding: var(--space-3) !important; } }
 body.module-quotations .q-required-note { margin: 0 0 var(--space-2); color: var(--muted); font-size: 12px; }
+
+/* =====================================================================
+   E. RECEIPTS & INVOICES
+   ===================================================================== */
+body.module-receipts #v-list > .rc-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+body.module-receipts .invoice-billing-note { margin: var(--space-3) 0 0; color: var(--muted); font-size: var(--text-sm); }
+body.module-receipts #stats { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); }
+body.module-receipts #stats .stat-card { display: grid; gap: var(--space-1); padding: var(--space-4) !important; }
+body.module-receipts #stats .stat-card__label { color: var(--muted) !important; font: 600 var(--text-xs)/1.3 var(--font-mono) !important; letter-spacing: .06em; text-transform: uppercase; }
+body.module-receipts #stats .stat-card__value { font: 600 26px/1.15 var(--font-mono) !important; }
+body.module-receipts .receipt-list-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); margin-bottom: var(--space-3); }
+body.module-receipts .receipt-list-filters > label { display: grid; flex: 1 1 280px; gap: var(--space-1); color: var(--muted); font-size: 12px; font-weight: 600; }
+
+/* One row per document: type and number first, amount right-aligned and prominent */
+body.module-receipts .doc-row {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3);
+  padding: var(--space-3) !important; margin-bottom: var(--space-2);
+  border: 1px solid var(--border) !important; border-left-width: 3px !important; border-radius: var(--radius-control);
+  background: var(--surface); cursor: pointer;
+}
+body.module-receipts .doc-row--invoice { border-left-color: var(--info) !important; }
+body.module-receipts .doc-row--receipt { border-left-color: var(--success) !important; }
+body.module-receipts .doc-row:hover { border-color: var(--border-strong) !important; }
+body.module-receipts .doc-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.module-receipts .doc-type {
+  display: inline-flex; align-items: center; min-height: 22px; padding: 0 var(--space-2); border-radius: var(--radius-xs);
+  background: var(--surface-2); color: var(--muted); font: 600 11px/1 var(--font-mono); letter-spacing: .05em; text-transform: uppercase;
+}
+body.module-receipts .doc-type--invoice { color: var(--info); }
+body.module-receipts .doc-type--receipt { color: var(--success); }
+body.module-receipts .doc-row b.doc-ref { font-size: var(--text-md); }
+body.module-receipts .doc-row small { display: block; margin-top: var(--space-1); color: var(--muted); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+body.module-receipts .rc-row__actions { display: flex; align-items: center; gap: var(--space-3); }
+body.module-receipts .rc-amt { display: grid; justify-items: end; font: 600 18px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.module-receipts .rc-amt small { color: var(--muted); font: 600 var(--text-xs)/1.3 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
+@media (max-width: 600px) {
+  body.module-receipts .doc-row { grid-template-columns: minmax(0, 1fr); }
+  body.module-receipts .rc-row__actions { justify-content: space-between; }
+  body.module-receipts .rc-amt { justify-items: start; }
+}
+
+/* Invoice builder line items: column headings that match the inputs */
+body.module-receipts .li { align-items: center; }
+body.module-receipts .li--head { color: var(--muted); font: 600 var(--text-xs)/1.3 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; }
+body.module-receipts .li > button { min-width: 36px; min-height: 36px; border-radius: var(--radius-control) !important; }
+
+/* Credit notes and vouchers: clearly separate sections below the documents list */
+body.module-receipts .credit-voucher-tabs { margin-top: var(--space-6) !important; }
+body.module-receipts .credit-voucher-redeem { margin-top: var(--space-4); padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface-2); }
+body.module-receipts .credit-voucher-redeem h3 { margin: 0 0 var(--space-3); font: 600 var(--heading-sm)/1.3 var(--font-heading); }
+/* While building or reading one document, the credit tools below the list step out of the way */
+body.module-receipts:has(#v-build:not([hidden])) :is(.credit-voucher-tabs, #customer-credit-panel, #credit-voucher-panel),
+body.module-receipts:has(#v-doc:not([hidden])) :is(.credit-voucher-tabs, #customer-credit-panel, #credit-voucher-panel) { display: none !important; }

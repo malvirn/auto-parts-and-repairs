@@ -603,7 +603,7 @@ creditInlineStyle.textContent = `
 .customer-credit-panel-scope .credit-doc-totals strong{color:#f1f4f8!important;font-size:13px!important;overflow-wrap:anywhere!important}
 .customer-credit-panel-scope .overpayment-job-link p{margin:0!important;color:#c1cbd6!important;font-size:13px!important}
 .customer-credit-panel-scope .overpayment-job-link__fields{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;width:100%!important;min-width:0!important}
-.customer-credit-panel-scope .customer-credit-empty{padding:18px!important;border:1px solid #3c4857!important;border-radius:10px!important;background:#202a36!important;color:#c5cfda!important}
+.customer-credit-panel-scope .customer-credit-empty{padding:18px!important;border:1px dashed var(--border,#3c4857)!important;border-radius:var(--radius-card,10px)!important;background:transparent!important;color:var(--muted,#c5cfda)!important;text-align:center!important}
 @media(max-width:900px){
  .customer-credit-panel-scope .customer-credit-summary{grid-template-columns:minmax(0,1fr)!important}
  .customer-credit-panel-scope .customer-credit-document,

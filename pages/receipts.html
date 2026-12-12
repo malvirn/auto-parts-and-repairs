@@ -807,6 +807,7 @@ body.dashboard-page.module-receipts .main :is(.table-wrap,.table-container,.tabl
 
 </style>
   <link rel="stylesheet" href="/css/marva-reskin.css?v=phase1">
+  <link rel="stylesheet" href="../css/modules.css?v=phase2">
   <link rel="stylesheet" href="../css/system-neumorphism.css?v=phase1">
 </head>
 <body class="dashboard-page dashboard-workshop module-receipts">
@@ -895,19 +896,26 @@ body.dashboard-page.module-receipts .main :is(.table-wrap,.table-container,.tabl
     <div class="pane-switch" role="group" aria-label="Show details or invoice"><button type="button" class="pane-btn" data-pane="form" aria-pressed="true">Details</button><button type="button" class="pane-btn" data-pane="doc" aria-pressed="false">Invoice</button></div>
     <div class="rc-build" id="rc-build" data-pane="form" style="margin-top:18px">
       <div class="rc-form">
-        <h3>1 · Customer</h3>
-        <select id="f-cust"><option value="">Walk-in / type details below</option></select>
-        <input id="f-name" placeholder="Customer name" />
-        <div class="two"><input id="f-phone" type="tel" placeholder="WhatsApp / phone" /><input id="f-email" type="email" placeholder="Email" /></div>
-        <h3>2 · Items</h3>
+        <fieldset class="job-step" id="inv-step-customer"><legend><span class="job-step__num" aria-hidden="true">1</span>Customer</legend>
+        <label for="f-cust">Registered customer<select id="f-cust"><option value="">Walk-in / type details below</option></select></label>
+        <label for="f-name">Customer name<input id="f-name" placeholder="Customer name" /></label>
+        <div class="two"><label for="f-phone">WhatsApp / phone<input id="f-phone" type="tel" placeholder="Phone number" /></label><label for="f-email">Email<input id="f-email" type="email" placeholder="Email (optional)" /></label></div>
+        </fieldset>
+        <fieldset class="job-step" id="inv-step-items"><legend><span class="job-step__num" aria-hidden="true">2</span>Items<span class="req" aria-hidden="true">*</span></legend><p class="job-step__hint">At least one line with a description, quantity and price.</p>
+        <div class="li li--head" aria-hidden="true"><span>Part or service</span><span>Qty</span><span>Unit price ($)</span><span></span></div>
         <div id="items" style="display:grid;gap:8px"></div>
         <datalist id="parts-dl"></datalist>
         <button class="btn" id="add-li" type="button"><i data-lucide="plus"></i> Add line</button>
-        <div class="two"><input id="f-vat" type="hidden" value="0" aria-hidden="true" /><input id="f-disc" type="number" min="0" step="0.01" value="0" placeholder="Discount $" title="Discount $" /></div>
-        <div class="two"><input id="f-due" type="date" title="Due date" /><input id="f-ref" placeholder="Job card / vehicle reg (optional)" /></div>
-        <textarea id="f-notes" rows="2" placeholder="Notes / payment instructions (EcoCash, bank, cash)"></textarea>
-        <h3>3 · Save &amp; send</h3>
-        <button class="btn btn--primary" id="save" type="button"><i data-lucide="check"></i> Save invoice &amp; share</button>
+        </fieldset>
+        <fieldset class="job-step" id="inv-step-terms"><legend><span class="job-step__num" aria-hidden="true">3</span>Discount, due date &amp; notes</legend>
+        <div class="two"><input id="f-vat" type="hidden" value="0" aria-hidden="true" /><label for="f-disc">Discount ($)<input id="f-disc" type="number" min="0" step="0.01" value="0" placeholder="0.00" /></label><label for="f-due">Due date<input id="f-due" type="date" /></label></div>
+        <label for="f-ref">Job card / vehicle reg (optional)<input id="f-ref" placeholder="e.g. JC-00101 or ABC 1234" /></label>
+        <label for="f-notes">Notes / payment instructions<textarea id="f-notes" rows="2" placeholder="EcoCash, bank or cash instructions"></textarea></label>
+        </fieldset>
+        <div class="job-build-actions">
+          <p class="section-note">The invoice preview updates as you type. Saving creates the invoice and opens sharing.</p>
+          <button class="btn btn--primary" id="save" type="button"><i data-lucide="check"></i> Save invoice &amp; share</button>
+        </div>
       </div>
       <div class="rc-doc-wrap"><div id="doc-new"></div></div>
     </div>
@@ -990,7 +998,7 @@ body.dashboard-page.module-receipts .main :is(.table-wrap,.table-container,.tabl
 <script type="module" src="../js/notifications.js?v=phase1"></script>
 <script type="module" src="../js/repair-pages-navigation.js?v=phase1"></script>
   <script type="module" src="../js/dashboard-search.js"></script>
-<script type="module" src="../js/customer-credit.js?v=customer-cid-9"></script>
+<script type="module" src="../js/customer-credit.js?v=phase2"></script>
 <script type="module" src="../js/credit-vouchers.js?v=credit-vouchers-module-check-2"></script>
 <script>
 /* Surface script failures instead of leaving the receipt list on its initial Loading state. */
@@ -1480,8 +1488,8 @@ function render(){
  const inv=rows.invoices,out=inv.reduce((sum,o)=>sum+Math.max(0,calc(o).total-Number(o.amountPaid||0)),0),paid=inv.filter(o=>o.status==="paid").reduce((sum,o)=>sum+calc(o).total,0),rec=rows.receipts.filter(o=>!o.voidedAt&&!o.creditRefundReceipt).reduce((sum,o)=>sum+totalPaid(o),0);
  $("stats").innerHTML=[["Outstanding",out],["Invoices paid",paid],["Receipts total",rec]].map(([label,value])=>`<div class="stat-card"><div class="stat-card__label">${label}</div><div class="stat-card__value">${usd(value)}</div></div>`).join("");
  const visible=L;
- $("list").innerHTML=(visible.map((o,i)=>{const balance=Math.max(0,calc(o).total-Number(o.amountPaid||0)),table=o.kind==="invoice"?"invoices":"receipts",receiptDetails=o.kind==="receipt"?` · ${esc(o.paymentMethod||"Not recorded")}${o.discount?` · Discount ${usd(o.discount)}`:""}`:"";return `<div class="rc-row" data-i="${i}"><div><b>${esc(o.number)}</b> ${o.kind==="invoice"?`<span class="pill ${o.status==="paid"?"paid":""}">${o.status.replace("_"," ")}</span>`:o.voidedAt?'<span class="pill void">VOID</span>':""}<small>${esc(o.customer?.company_name||o.customer?.name||"Walk-in")}${o.customer?.customer_code?" · "+esc(o.customer.customer_code):""} · ${dt(o.date)}${o.ref?" · "+esc(o.ref):""}${receiptDetails}${o.customer?.phone?" · "+esc(o.customer.phone):""}</small></div><div class="rc-row__actions"><div class="rc-amt">${o.kind==="invoice"?`<small>Balance due</small>${usd(balance)}`:o.voidedAt?`<small class="pill void">VOID · excluded from totals</small>${usd(totalPaid(o))}`:usd(totalPaid(o))}</div>${isSuperAdmin()&&!o.invoicePaymentReceipt&&!o.creditRefundReceipt&&!(o.kind==="receipt"&&o.voidedAt)?`<button class="btn btn--danger rc-delete" type="button" data-delete-document="${table}" data-document-id="${esc(o.id)}" data-document-number="${esc(o.number)}" aria-label="Delete ${esc(o.number)}"><i data-lucide="trash-2"></i> Delete</button>`:""}</div></div>`}).join(""))||`<div class="ov-empty">${(queries.length||from||to||min!==null||max!==null||statusFilter||methodFilter)?"No records match these filters.":tab==="invoices"?$("list").dataset.err||"Nothing here yet.":$("list").dataset.receiptsErr||"Nothing here yet."}</div>`;
- $("list").querySelectorAll(".rc-row").forEach(el=>el.onclick=event=>{if(event.target.closest("[data-delete-document]"))return;open(L[Number(el.dataset.i)])});
+ $("list").innerHTML=(visible.map((o,i)=>{const balance=Math.max(0,calc(o).total-Number(o.amountPaid||0)),table=o.kind==="invoice"?"invoices":"receipts",receiptDetails=o.kind==="receipt"?` · ${esc(o.paymentMethod||"Not recorded")}${o.discount?` · Discount ${usd(o.discount)}`:""}`:"";const docStatus=o.voidedAt?"void":o.creditRefundReceipt?"refunded":o.kind==="invoice"?(o.status||"unpaid"):"paid";return `<div class="rc-row doc-row doc-row--${o.kind}" data-i="${i}" tabindex="0" role="button" aria-label="Open ${o.kind==="invoice"?"invoice":"receipt"} ${esc(o.number)}"><div><span class="doc-type doc-type--${o.kind}">${o.kind==="invoice"?"Invoice":"Receipt"}</span> <b class="doc-ref">${esc(o.number)}</b> <span class="status-badge status-${docStatus.replace("_","-")}">${docStatus==="void"?"Void":docStatus.replace("_"," ")}</span><small>${esc(o.customer?.company_name||o.customer?.name||"Walk-in")}${o.customer?.customer_code?" · "+esc(o.customer.customer_code):""} · ${dt(o.date)}${o.ref?" · "+esc(o.ref):""}${receiptDetails}${o.customer?.phone?" · "+esc(o.customer.phone):""}</small></div><div class="rc-row__actions"><div class="rc-amt">${o.kind==="invoice"?`<small>Balance due</small>${usd(balance)}`:o.voidedAt?`<small class="pill void">VOID · excluded from totals</small>${usd(totalPaid(o))}`:usd(totalPaid(o))}</div>${isSuperAdmin()&&!o.invoicePaymentReceipt&&!o.creditRefundReceipt&&!(o.kind==="receipt"&&o.voidedAt)?`<button class="btn btn--danger rc-delete" type="button" data-delete-document="${table}" data-document-id="${esc(o.id)}" data-document-number="${esc(o.number)}" aria-label="Delete ${esc(o.number)}"><i data-lucide="trash-2"></i> Delete</button>`:""}</div></div>`}).join(""))||`<div class="ov-empty">${(queries.length||from||to||min!==null||max!==null||statusFilter||methodFilter)?"No records match these filters.":tab==="invoices"?$("list").dataset.err||"Nothing here yet.":$("list").dataset.receiptsErr||"Nothing here yet."}</div>`;
+ $("list").querySelectorAll(".rc-row").forEach(el=>{el.onclick=event=>{if(event.target.closest("[data-delete-document]"))return;open(L[Number(el.dataset.i)])};el.onkeydown=event=>{if(event.target!==el||(event.key!=="Enter"&&event.key!==" "))return;event.preventDefault();el.click()}});
  if(tab==="receipts"&&receiptHistoryLimited)$("list").insertAdjacentHTML("beforeend",'<div class="ov-empty">Showing the latest 1,000 receipts. Older records remain saved.</div>');
  window.lucide?.createIcons();
 }
@@ -1838,7 +1846,7 @@ $("invoice-payment-percent").addEventListener("change",()=>{
 $("invoice-payment-amount").addEventListener("input",()=>{if($("invoice-payment-percent").value)$("invoice-payment-percent").value="";});
 
 /* ---------- builder ---------- */
-function addLine(d="",q=1,p=""){const r=document.createElement("div");r.className="li";r.innerHTML=`<input list="parts-dl" placeholder="Part or service" value="${esc(d)}"><input type="number" min="0.01" step="any" value="${q}"><input type="number" min="0" step="0.01" placeholder="0.00" value="${p}"><button type="button" aria-label="Remove">×</button>`;
+function addLine(d="",q=1,p=""){const r=document.createElement("div");r.className="li";r.innerHTML=`<input list="parts-dl" placeholder="Part or service" aria-label="Part or service" value="${esc(d)}"><input type="number" min="0.01" step="any" aria-label="Quantity" value="${q}"><input type="number" min="0" step="0.01" placeholder="0.00" aria-label="Unit price in dollars" value="${p}"><button type="button" aria-label="Remove this line">×</button>`;
  r.querySelector("button").onclick=()=>{r.remove();prev()};r.oninput=e=>{if(e.target===r.children[0]){const m=parts.find(x=>x.name===e.target.value);if(m)r.children[2].value=m.price}prev()};$("items").append(r)}
 function collect(){return{kind:"invoice",number:"INV-NEW",date:new Date().toISOString(),due:$("f-due").value,status:"unpaid",ref:$("f-ref").value,notes:$("f-notes").value,discount:$("f-disc").value,vat:5,
  vatBase:invoiceVatBase,customer:{name:$("f-name").value,phone:$("f-phone").value,email:$("f-email").value,customer_code:$("f-cust").selectedOptions[0]?._c?.customer_code||"",company_name:$("f-cust").selectedOptions[0]?._c?.company_name||"",is_company:Boolean($("f-cust").selectedOptions[0]?._c?.is_company)},
