@@ -120,6 +120,8 @@
   --cam-glass-a: var(--surface); --cam-glass-b: var(--surface); --cam-glass-edge: var(--border); --cam-glass-line: var(--border);
   --cam-glass-shadow: none; --cam-glass-blur: 0px; --cam-input: var(--input-bg); --cam-hover: var(--soft);
   --cam-card-a: var(--surface); --cam-card-b: var(--surface); --cam-card-edge: var(--border);
+  --cam-bg: var(--background); --cam-border: var(--border); --cam-text: var(--text); --cam-muted: var(--muted);
+  --cam-green: var(--success); --cam-green-deep: var(--success); --cam-orange: var(--warning);
 }
 
 /* ---- Base reset and typography ---- */

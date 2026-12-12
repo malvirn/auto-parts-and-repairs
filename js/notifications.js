@@ -113,13 +113,24 @@ function injectBellUI() {
   });
 
   let panelAnchor = null;
+  panel.setAttribute("role", "region");
+  panel.setAttribute("aria-label", "Notifications");
   const setPanelOpen = (open, anchor) => {
     if (anchor) panelAnchor = anchor;
     panel.classList.toggle("open", Boolean(open));
     bell.setAttribute("aria-expanded", String(Boolean(open)));
+    if (panelAnchor && panelAnchor.isConnected) panelAnchor.setAttribute("aria-expanded", String(Boolean(open)));
     if (!open) return;
-    panel.style.zIndex = "3000";
+    panel.style.zIndex = "";
     const panelWidth = Math.min(340, Math.max(240, window.innerWidth - 24));
+    if (panelAnchor && panelAnchor.isConnected && panelAnchor.closest("#glass-header")) {
+      // Opened from the header: drop down under the button, right edges aligned, kept on screen.
+      const rect = panelAnchor.getBoundingClientRect();
+      const right = Math.min(Math.max(12, window.innerWidth - rect.right), Math.max(12, window.innerWidth - panelWidth - 12));
+      panel.style.top = `${Math.round(rect.bottom + 8)}px`; panel.style.right = `${Math.round(right)}px`; panel.style.left = "auto";
+      panel.style.maxHeight = `${Math.max(200, window.innerHeight - rect.bottom - 24)}px`;
+      return;
+    }
     if (panelAnchor && panelAnchor.isConnected) {
       // Opened from the sidebar: sit beside the button, or under it on a narrow screen.
       const rect = panelAnchor.getBoundingClientRect();
@@ -141,6 +152,11 @@ function injectBellUI() {
   });
   document.addEventListener("click", event => {
     if (!panel.contains(event.target) && !bell.contains(event.target)) setPanelOpen(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !panel.classList.contains("open")) return;
+    setPanelOpen(false);
+    if (panelAnchor && panelAnchor.isConnected) panelAnchor.focus();
   });
   document.addEventListener("apr:open-notifications", event => {
     const detail = event.detail || {};

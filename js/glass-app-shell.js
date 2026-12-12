@@ -1,5 +1,6 @@
 import supabase from "./supabaseClient.js";
 import { initNetworkStatus } from "./network-status.js?v=icon-only-network-20261123";
+import "./modal-manager.js?v=phase1";
 
 const NAV = [
   { title: "Home", items: [{ label: "Home", href: "index.html", icon: "house", page: "index", roles: ["super_admin"] }] },
@@ -52,67 +53,86 @@ function saveGroup(title, open) {
 }
 
 // Plain links go to a page. Folder buttons only open and close their group.
-function navGroups(current) {
-  const visible = NAV.map(group => ({ ...group, items: group.items.filter(item => !item.roles || item.roles.includes(role())) }))
+function label(text) { return '<span class="glass-nav-label">' + esc(text) + '</span>'; }
+function visibleNav() {
+  return NAV.map(group => ({ ...group, items: group.items.filter(item => !item.roles || item.roles.includes(role())) }))
     .filter(group => group.items.length);
+}
+function navGroups(current) {
+  const visible = visibleNav();
   const saved = savedGroups();
   const flat = visible.filter(group => !group.icon).map(group =>
     '<section class="glass-nav-group" aria-label="' + esc(group.title) + '">' +
     (group.items.length === 1 && group.items[0].label === group.title ? "" : '<div class="glass-nav-heading">' + esc(group.title) + '</div>') +
     group.items.map(item => '<a class="glass-nav-link' + (item.page === current ? ' is-active' : '') + '" href="' + esc(hrefFor(item.href)) + '"' +
-      (item.page === current ? ' aria-current="page"' : '') + ' title="' + esc(item.label) + '">' +
-      icon(item.icon) + '<span>' + esc(item.label) + '</span></a>').join("") +
+      (item.page === current ? ' aria-current="page"' : '') + ' data-tip="' + esc(item.label) + '">' +
+      icon(item.icon) + label(item.label) + '</a>').join("") +
     '</section>').join("");
   const folders = visible.filter(group => group.icon).map(group => {
     const hasActive = group.items.some(item => item.page === current);
     const open = hasActive || (saved[group.title] !== undefined && !!saved[group.title]);
     const id = "glass-sub-" + slug(group.title);
     return '<div class="glass-nav-folder' + (open ? ' is-open' : '') + '" data-group="' + esc(group.title) + '"' + (hasActive ? ' data-has-active' : '') + '>' +
-      '<button class="glass-nav-folder-btn" type="button" aria-expanded="' + open + '" aria-controls="' + id + '" title="' + esc(group.title) + '">' +
-      icon(group.icon) + '<span>' + esc(group.title) + '</span>' + icon("chevron-down") + '</button>' +
+      '<button class="glass-nav-folder-btn" type="button" aria-expanded="' + open + '" aria-controls="' + id + '" data-tip="' + esc(group.title) + '">' +
+      icon(group.icon) + label(group.title) + '<i class="glass-nav-chevron" data-lucide="chevron-down" aria-hidden="true"></i></button>' +
       '<div class="glass-nav-sub" id="' + id + '" role="group" aria-label="' + esc(group.title) + '"><div class="glass-nav-sub-inner">' +
       group.items.map(item => '<a class="glass-nav-sublink' + (item.page === current ? ' is-active' : '') + '" href="' + esc(hrefFor(item.href)) + '"' +
         (item.page === current ? ' aria-current="page"' : '') + ' style="--dot:' + esc(item.color || "#8A96A3") + '">' +
-        '<span class="glass-dot" aria-hidden="true"></span><span>' + esc(item.label) + '</span></a>').join("") +
+        '<span class="glass-dot" aria-hidden="true"></span>' + label(item.label) + '</a>').join("") +
       '</div></div></div>';
   }).join("");
-  const alerts = '<section class="glass-nav-group" aria-label="Alerts"><button class="glass-nav-link glass-notif-link" type="button" data-open-notifications title="Notifications">' +
-    icon("bell") + '<span>Notifications</span><span class="glass-nav-badge" data-attn-total hidden></span></button></section>';
-  return alerts + flat + (folders ? '<section class="glass-nav-group" aria-label="Workspace"><div class="glass-nav-heading">Workspace</div>' + folders + '</section>' : "");
+  return flat + (folders ? '<section class="glass-nav-group" aria-label="Workspace"><div class="glass-nav-heading">Workspace</div>' + folders + '</section>' : "");
+}
+
+// Where the current page sits in the navigation, for the header's page context.
+function pageContext() {
+  const current = page();
+  for (const group of visibleNav()) {
+    const item = group.items.find(entry => entry.page === current);
+    if (item) return { group: group.title === item.label ? "" : group.title, label: item.label };
+  }
+  const heading = document.querySelector(".main h1, .main h2");
+  return heading ? { group: "", label: heading.textContent.trim().slice(0, 60) } : null;
 }
 
 function buildSidebar(current) {
-  const groups = navGroups(current);
-  const accountName = document.body.dataset.accountName || "Centric Auto User";
-  const accountRole = (role() || "staff").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
   return '<aside class="glass-sidebar" id="glass-sidebar" aria-label="Main navigation">' +
-    '<div class="glass-sidebar-brand"><span class="glass-brand-mark">C</span><span class="glass-brand-name">Centric Auto</span>' +
+    '<div class="glass-sidebar-brand"><span class="glass-brand-mark" aria-hidden="true">C</span><span class="glass-brand-name">Centric Auto</span>' +
     '<button class="glass-icon-button glass-sidebar-close" type="button" aria-label="Close navigation">' + icon("x") + '</button></div>' +
-    '<nav class="glass-sidebar-nav">' + groups + '</nav>' +
-    '<div class="glass-profile-wrap"><button class="glass-profile" type="button" aria-expanded="false" aria-controls="glass-profile-menu">' +
-    '<span class="glass-avatar">' + esc(initials(accountName)) + '</span><span class="glass-profile-copy"><strong>' + esc(accountName) +
-    '</strong><small>' + esc(accountRole) + '</small></span>' + icon("chevron-down") + '</button>' +
-    '<div class="glass-profile-menu" id="glass-profile-menu" hidden><a href="' + esc(hrefFor("pages/settings.html")) + '">' + icon("settings") + 'Settings</a>' +
-    '<button type="button" data-glass-signout>' + icon("log-out") + 'Sign out</button></div></div></aside>';
+    '<nav class="glass-sidebar-nav" aria-label="Modules">' + navGroups(current) + '</nav></aside>';
 }
 
 function buildHeader() {
+  const accountName = document.body.dataset.accountName || "Centric Auto User";
+  const accountRole = (role() || "staff").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
   return '<header class="glass-header" id="glass-header">' +
+    '<div class="glass-header-start">' +
     '<button class="glass-icon-button glass-menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="glass-sidebar" aria-expanded="true">' + icon("panel-left") + '</button>' +
-    '<div class="glass-header-brand"><span class="glass-brand-mark">C</span><strong>Centric Auto</strong></div>' +
-    '<div class="glass-search hs" id="hs"><i data-lucide="search" aria-hidden="true"></i><input id="hs-input" type="search" placeholder="Search jobs, customers, parts..." autocomplete="off" aria-label="Search the system"><kbd>/</kbd>' +
+    '<a class="glass-header-brand" href="' + esc(hrefFor("index.html")) + '" aria-label="Centric Auto home"><span class="glass-brand-mark" aria-hidden="true">C</span><strong>Centric Auto</strong></a>' +
+    '<div class="glass-page-context" aria-live="polite"></div></div>' +
+    '<div class="glass-search hs" id="hs" role="search"><i data-lucide="search" aria-hidden="true"></i><input id="hs-input" type="search" placeholder="Search jobs, customers, parts..." autocomplete="off" aria-label="Search the system"><kbd aria-hidden="true">/</kbd>' +
     '<div class="hs-panel" id="hs-panel" hidden><div class="hs-chips" id="hs-chips" role="group" aria-label="Search categories"></div><div id="hs-results" aria-live="polite"></div></div></div>' +
     '<div class="glass-header-actions"><a class="glass-job-action" href="' + esc(hrefFor("pages/repairs.html")) + '?new=1">' + icon("plus") + '<span>Job Card</span></a>' +
     '<a class="glass-icon-button glass-shop-action" href="' + esc(hrefFor("pages/shop.html")) + '" aria-label="Open shop" title="Shop">' + icon("shopping-cart") + '</a>' +
     '<button class="glass-icon-button theme-toggle" type="button" aria-label="Switch theme" title="Switch theme"></button>' +
-    '<div class="glass-notification-slot" id="glass-network-slot"><button class="glass-net" id="glass-net" type="button" data-level="" aria-label="Network strength" title="Checking connection…"><span class="glass-net-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div></div></header>';
+    '<div class="glass-notification-slot" id="glass-network-slot"><button class="glass-net" id="glass-net" type="button" data-level="" aria-label="Network strength" title="Checking connection…"><span class="glass-net-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div>' +
+    '<button class="glass-icon-button glass-notif-button" type="button" data-open-notifications aria-label="Notifications" aria-controls="global-notif-panel" aria-expanded="false" title="Notifications">' +
+    icon("bell") + '<span class="glass-count-badge" data-attn-total hidden></span></button>' +
+    '<div class="glass-profile-wrap"><button class="glass-profile" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="glass-profile-menu" aria-label="Account menu">' +
+    '<span class="glass-avatar" aria-hidden="true">' + esc(initials(accountName)) + '</span>' + icon("chevron-down") + '</button>' +
+    '<div class="glass-menu glass-profile-menu" id="glass-profile-menu" role="menu" aria-label="Account" hidden>' +
+    '<div class="glass-menu-account" role="none"><strong data-account-name>' + esc(accountName) + '</strong><small data-account-email></small><span class="glass-role">' + esc(accountRole) + '</span></div>' +
+    '<a role="menuitem" href="' + esc(hrefFor("pages/settings.html")) + '">' + icon("settings") + 'Settings</a>' +
+    '<button role="menuitem" type="button" class="glass-menu-theme" data-glass-theme>' + icon("sun-moon") + 'Switch theme</button>' +
+    '<button role="menuitem" type="button" data-glass-signout>' + icon("log-out") + 'Sign out</button></div></div>' +
+    '</div></header>';
 }
 
 
 /* ---- Keep the header and sidebar from reloading between pages ----
    The finished shell is saved for this tab. The next page puts that copy back before the first paint
    (see js/theme.js), then this module just wires it up instead of rebuilding it. */
-const CACHE_PREFIX = "apr-shell2:";
+const CACHE_PREFIX = "apr-shell3:";
 const canon = html => String(html)
   .replace(/ is-active/g, "").replace(/ is-open/g, "").replace(/ data-has-active/g, "")
   .replace(/ aria-current="page"/g, "").replace(/ aria-expanded="(true|false)"/g, "")
@@ -148,10 +168,14 @@ function applyAttention(root, detail) {
     folder.querySelectorAll("a.glass-nav-sublink").forEach(a => { n += counts[pageOf(a.getAttribute("href"))] || 0; });
     folder.toggleAttribute("data-attention", n > 0);
     const btn = folder.querySelector(".glass-nav-folder-btn");
-    if (btn && n) btn.append(make(n, "data-attn-folder"));
+    if (btn && n) btn.insertBefore(make(n, "data-attn-folder"), btn.querySelector(".glass-nav-chevron"));
   });
   const total = root.querySelector("[data-attn-total]");
-  if (total) { const u = (detail && detail.unread) || 0; total.hidden = !u; total.textContent = u ? badgeText(u) : ""; }
+  if (total) {
+    const u = (detail && detail.unread) || 0;
+    total.hidden = !u; total.textContent = u ? badgeText(u) : "";
+    total.closest("button")?.setAttribute("aria-label", u ? "Notifications, " + u + " unread" : "Notifications");
+  }
 }
 window.addEventListener("apr:attention-change", event => applyAttention(document.getElementById("glass-app-chrome"), event.detail));
 
@@ -163,6 +187,17 @@ function markActive(root) {
     if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
   syncGroups(root);
+  paintContext(root);
+}
+
+function paintContext(root) {
+  const slot = root.querySelector(".glass-page-context");
+  if (!slot) return;
+  const context = pageContext();
+  slot.textContent = "";
+  if (!context) return;
+  if (context.group) { const small = document.createElement("small"); small.textContent = context.group; slot.append(small); }
+  const strong = document.createElement("strong"); strong.textContent = context.label; slot.append(strong);
 }
 
 // The marker lives on the page you are on. If its folder is closed (or the rail hides it) the folder carries it instead.
@@ -185,10 +220,11 @@ function cacheShell(root, sig) {
     clone.querySelectorAll(".is-active").forEach(a => a.classList.remove("is-active"));
     clone.querySelectorAll("[data-has-active]").forEach(a => a.removeAttribute("data-has-active"));
     clone.querySelectorAll("[aria-current]").forEach(a => a.removeAttribute("aria-current"));
-    clone.querySelectorAll("#global-notif-bell, #global-notif-panel").forEach(n => n.remove());
+    clone.querySelectorAll("#global-notif-bell, #global-notif-panel, .glass-tooltip").forEach(n => n.remove());
     clone.querySelectorAll(".glass-nav-badge[data-attn-page], .glass-nav-badge[data-attn-folder]").forEach(n => n.remove());
     clone.querySelectorAll("[data-attention]").forEach(n => n.removeAttribute("data-attention"));
     clone.querySelectorAll("[data-attn-total]").forEach(n => { n.hidden = true; n.textContent = ""; });
+    clone.querySelectorAll(".glass-page-context").forEach(n => { n.textContent = ""; });
     clone.querySelectorAll("#hs-input").forEach(n => { n.removeAttribute("data-search-bound"); n.removeAttribute("value"); });
     clone.querySelectorAll("#hs-chips, #hs-results").forEach(n => { n.innerHTML = ""; });
     clone.querySelectorAll("#glass-net").forEach(n => { n.removeAttribute("data-bound"); n.dataset.level = ""; });
@@ -201,8 +237,61 @@ function cacheShell(root, sig) {
 
 function clearShellCache() {
   try {
-    Object.keys(sessionStorage).filter(k => k.startsWith(CACHE_PREFIX)).forEach(k => sessionStorage.removeItem(k));
+    Object.keys(sessionStorage).filter(k => k.startsWith("apr-shell")).forEach(k => sessionStorage.removeItem(k));
   } catch (_) {}
+}
+
+const focusables = container => [...container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+  .filter(el => el.offsetParent !== null || el.getClientRects().length);
+
+// One tooltip element, shown beside rail icons when the sidebar is collapsed.
+function bindRailTooltips(sidebar) {
+  let tip = document.querySelector(".glass-tooltip");
+  if (!tip) {
+    tip = document.createElement("div");
+    tip.className = "glass-tooltip"; tip.id = "glass-rail-tooltip"; tip.setAttribute("role", "tooltip"); tip.hidden = true;
+    document.body.append(tip);
+  }
+  const show = target => {
+    if (!document.body.classList.contains("glass-sidebar-collapsed") || !target?.dataset.tip) return;
+    tip.textContent = target.dataset.tip;
+    tip.hidden = false;
+    const r = target.getBoundingClientRect();
+    tip.style.left = Math.round(r.right + 10) + "px";
+    tip.style.top = Math.round(r.top + r.height / 2 - tip.offsetHeight / 2) + "px";
+  };
+  const hide = () => { tip.hidden = true; };
+  sidebar.addEventListener("pointerover", e => show(e.target.closest("[data-tip]")));
+  sidebar.addEventListener("pointerout", e => { if (!e.relatedTarget || !e.relatedTarget.closest?.("[data-tip]")) hide(); });
+  sidebar.addEventListener("focusin", e => show(e.target.closest("[data-tip]")));
+  sidebar.addEventListener("focusout", hide);
+  sidebar.querySelector(".glass-sidebar-nav")?.addEventListener("scroll", hide, { passive: true });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+}
+
+// A menu button + role="menu" popup: click, Escape, outside click and arrow keys.
+function bindMenu(button, menu) {
+  const items = () => focusables(menu).filter(el => el.getAttribute("role") === "menuitem");
+  const setOpen = (open, focusFirst) => {
+    menu.hidden = !open;
+    button.setAttribute("aria-expanded", String(open));
+    if (open && focusFirst) items()[0]?.focus();
+  };
+  button.addEventListener("click", () => setOpen(menu.hidden, false));
+  button.addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(true, true); }
+  });
+  menu.addEventListener("keydown", e => {
+    const list = items(); const i = list.indexOf(document.activeElement);
+    if (e.key === "ArrowDown") { e.preventDefault(); list[(i + 1) % list.length]?.focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); list[(i - 1 + list.length) % list.length]?.focus(); }
+    else if (e.key === "Home") { e.preventDefault(); list[0]?.focus(); }
+    else if (e.key === "End") { e.preventDefault(); list[list.length - 1]?.focus(); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setOpen(false); button.focus(); }
+    else if (e.key === "Tab") setOpen(false);
+  });
+  document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target) && !button.contains(e.target)) setOpen(false); });
+  return setOpen;
 }
 
 function bindShell(root) {
@@ -211,12 +300,22 @@ function bindShell(root) {
   const toggle = header.querySelector(".glass-menu-toggle");
   const backdrop = root.querySelector(".glass-sidebar-backdrop");
   const mobile = () => matchMedia("(max-width: 900px)").matches;
+  let drawerReturnFocus = null;
   const setCollapsed = collapsed => {
+    const wasOpen = document.body.classList.contains("glass-drawer-open");
     document.body.classList.toggle("glass-sidebar-collapsed", collapsed && !mobile());
     document.body.classList.toggle("glass-drawer-open", !collapsed && mobile());
     toggle.setAttribute("aria-expanded", String(!collapsed));
     if (!mobile()) {
       try { localStorage.setItem(KEY, collapsed ? "collapsed" : "expanded"); } catch (_) {}
+    } else if (!collapsed && !wasOpen) {
+      // Drawer opened: move focus into it, remember where to return.
+      drawerReturnFocus = document.activeElement;
+      requestAnimationFrame(() => (sidebar.querySelector(".is-active") || focusables(sidebar)[0])?.focus({ preventScroll: true }));
+    } else if (collapsed && wasOpen) {
+      const target = drawerReturnFocus && drawerReturnFocus.isConnected ? drawerReturnFocus : toggle;
+      drawerReturnFocus = null;
+      target.focus({ preventScroll: true });
     }
   };
   let saved = "expanded";
@@ -225,7 +324,7 @@ function bindShell(root) {
     document.body.classList.remove("glass-sidebar-collapsed", "glass-drawer-open");
     toggle.setAttribute("aria-expanded", "false");
   } else {
-    setCollapsed(mobile() ? true : saved === "collapsed");
+    setCollapsed(saved === "collapsed");
   }
   toggle.addEventListener("click", () => {
     if (mobile()) setCollapsed(document.body.classList.contains("glass-drawer-open"));
@@ -234,6 +333,18 @@ function bindShell(root) {
   sidebar.querySelector(".glass-sidebar-close").addEventListener("click", () => setCollapsed(true));
   backdrop.addEventListener("click", () => setCollapsed(true));
   sidebar.querySelectorAll("a.glass-nav-link, a.glass-nav-sublink").forEach(a => a.addEventListener("click", () => { if (mobile()) setCollapsed(true); }));
+  // The open drawer behaves like a dialog: Escape closes it and Tab stays inside.
+  document.addEventListener("keydown", event => {
+    if (!mobile() || !document.body.classList.contains("glass-drawer-open")) return;
+    if (event.key === "Escape" && !document.body.classList.contains("apr-modal-open")) { event.preventDefault(); setCollapsed(true); }
+    else if (event.key === "Tab") {
+      const list = focusables(sidebar); if (!list.length) return;
+      const first = list[0], last = list[list.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      else if (!sidebar.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+    }
+  });
   // Folder buttons toggle their group. On the narrow rail there is no room for the links, so a folder opens the full sidebar first.
   sidebar.querySelectorAll(".glass-nav-folder-btn").forEach(button => button.addEventListener("click", () => {
     const folder = button.closest(".glass-nav-folder");
@@ -251,26 +362,25 @@ function bindShell(root) {
     button.setAttribute("aria-expanded", String(open));
   }));
   syncGroups(root);
+  paintContext(root);
+  bindRailTooltips(sidebar);
   window.addEventListener("resize", () => {
     if (!mobile()) {
       document.body.classList.remove("glass-drawer-open");
       let preference = "expanded";
       try { preference = localStorage.getItem(KEY) || "expanded"; } catch (_) {}
-      setCollapsed(preference === "collapsed");
+      document.body.classList.toggle("glass-sidebar-collapsed", preference === "collapsed");
+      toggle.setAttribute("aria-expanded", String(preference !== "collapsed"));
     } else {
-      document.body.classList.remove("glass-sidebar-collapsed", "glass-drawer-open");
-      toggle.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("glass-sidebar-collapsed");
+      toggle.setAttribute("aria-expanded", String(document.body.classList.contains("glass-drawer-open")));
     }
   });
 
-  const profile = sidebar.querySelector(".glass-profile");
-  const profileMenu = sidebar.querySelector("#glass-profile-menu");
-  profile.addEventListener("click", () => {
-    const open = profileMenu.hidden;
-    profileMenu.hidden = !open;
-    profile.setAttribute("aria-expanded", String(open));
-  });
-  sidebar.querySelector("[data-glass-signout]").addEventListener("click", async event => {
+  const profile = header.querySelector(".glass-profile");
+  const profileMenu = header.querySelector("#glass-profile-menu");
+  const setProfileOpen = bindMenu(profile, profileMenu);
+  header.querySelector("[data-glass-signout]").addEventListener("click", async event => {
     const button = event.currentTarget;
     button.disabled = true;
     clearShellCache();
@@ -285,16 +395,19 @@ function bindShell(root) {
     }
   });
 
-  header.querySelector(".theme-toggle").addEventListener("click", () => {
+  const switchTheme = () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     try { localStorage.setItem("apr-theme", next); } catch (_) {}
     window.dispatchEvent(new CustomEvent("apr:theme-changed", { detail: { mode: next } }));
-  });
+  };
+  header.querySelector(".theme-toggle").addEventListener("click", switchTheme);
+  header.querySelector("[data-glass-theme]")?.addEventListener("click", () => { switchTheme(); setProfileOpen(false); profile.focus(); });
 
-  // The notification module owns the data; the sidebar entry just opens its panel next to the button.
+  // The notification module owns the data; the header button opens its panel below itself.
   root.querySelector("[data-open-notifications]")?.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
+    setProfileOpen(false);
     document.dispatchEvent(new CustomEvent("apr:open-notifications", { detail: { anchor: event.currentTarget, toggle: true } }));
   });
   initNetworkStatus();
@@ -302,6 +415,20 @@ function bindShell(root) {
 
   // dashboard-search.js is loaded by each dashboard page and binds to #hs-input.
   if (window.lucide) window.lucide.createIcons();
+}
+
+function paintAccount(root, name, email, image) {
+  root.querySelectorAll("[data-account-name]").forEach(n => { n.textContent = name; });
+  root.querySelectorAll("[data-account-email]").forEach(n => { n.textContent = email || ""; });
+  const avatar = root.querySelector(".glass-avatar");
+  const button = root.querySelector(".glass-profile");
+  if (button) button.setAttribute("aria-label", "Account menu for " + name);
+  if (!avatar) return;
+  if (image) {
+    const photo = document.createElement("img");
+    photo.src = image; photo.alt = ""; photo.referrerPolicy = "no-referrer";
+    avatar.textContent = ""; avatar.append(photo);
+  } else if (!avatar.querySelector("img")) avatar.textContent = initials(name);
 }
 
 export function initializeGlassAppShell() {
@@ -320,29 +447,20 @@ export function initializeGlassAppShell() {
     root = document.createElement("div");
     root.id = "glass-app-chrome";
     root.innerHTML = buildHeader() + buildSidebar(current) +
-      '<button class="glass-sidebar-backdrop" type="button" aria-label="Close navigation"></button>';
+      '<button class="glass-sidebar-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>';
     if (existing) existing.replaceWith(root); else document.body.prepend(root);
   }
   root.dataset.sig = sig;
   bindShell(root);
   if (window.lucide) window.lucide.createIcons();
   cacheShell(root, sig);
+  window.dispatchEvent(new Event("apr:shell-ready"));
   // Resolve the signed-in account label from Supabase without blocking shell rendering.
   supabase.auth.getUser().then(({ data }) => {
     const user = data?.user;
     if (!user) return;
     const name = document.body.dataset.accountName || user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Centric Auto User";
-    const profile = root.querySelector(".glass-profile-copy strong");
-    const avatar = root.querySelector(".glass-avatar");
-    if (profile) profile.textContent = name;
-    if (avatar && !avatar.querySelector("img")) avatar.textContent = initials(name);
-    const image = user.user_metadata?.avatar_url || user.user_metadata?.picture;
-    if (image && avatar) {
-      const photo = document.createElement("img");
-      photo.src = image; photo.alt = ""; photo.referrerPolicy = "no-referrer";
-      photo.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:inherit";
-      avatar.textContent = ""; avatar.append(photo);
-    }
+    paintAccount(root, name, document.body.dataset.accountEmail || user.email, user.user_metadata?.avatar_url || user.user_metadata?.picture);
     cacheShell(root, sig);
   }).catch(error => console.warn("Profile details unavailable:", error));
 }

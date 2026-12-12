@@ -5,7 +5,7 @@
 /* Palette and scale tokens live in css/theme-tokens.css. */
 
 /* Global motion removal. No visual movement on hover, focus, load or scroll. */
-*, *::before, *::after {
+:where(*):not(#glass-app-chrome *, .glass-tooltip), :where(*):not(#glass-app-chrome *)::before, :where(*):not(#glass-app-chrome *)::after {
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
@@ -57,7 +57,7 @@ body a { color: inherit; }
 body :is(hr,.divider,.table-divider) { border-color: var(--border) !important; }
 
 /* Shared Marva floating header treatment, preserving the app's existing controls. */
-body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthead,.main__header.app-header) {
+body.dashboard-page :is(.app-header,.dashboard-topbar,.site-masthead,.main__header.app-header) {
   position: sticky;
   top: 10px;
   z-index: 1200;
@@ -72,20 +72,20 @@ body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthe
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
-body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthead).scrolled {
+body.dashboard-page :is(.app-header,.dashboard-topbar,.site-masthead).scrolled {
   background: var(--header-solid) !important;
 }
-body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthead) :is(a,button,span,strong,small,p) {
+body.dashboard-page :is(.app-header,.dashboard-topbar,.site-masthead) :is(a,button,span,strong,small,p) {
   color: var(--text);
 }
-body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthead) :is(.hdr-name,.glass-brand-name,#dashboard-greeting) {
+body.dashboard-page :is(.app-header,.dashboard-topbar,.site-masthead) :is(.hdr-name,#dashboard-greeting) {
   font-family: "Sora", Arial, sans-serif !important;
   color: var(--text) !important;
 }
-body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthead) :is(.hdr-sub,.hdr-hello,#dashboard-date,.glass-search kbd) {
+body.dashboard-page :is(.app-header,.dashboard-topbar,.site-masthead) :is(.hdr-sub,.hdr-hello,#dashboard-date) {
   color: var(--muted) !important;
 }
-body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthead) :is(button,.dashboard-toolbar-button,.glass-icon-button,#global-notif-bell,.theme-toggle,.hdr-more) {
+body.dashboard-page :is(.app-header,.dashboard-topbar,.site-masthead) :is(button,.dashboard-toolbar-button,#global-notif-bell,.theme-toggle,.hdr-more) {
   border: 1px solid var(--border) !important;
   border-radius: 50% !important;
   background: var(--soft) !important;
@@ -93,25 +93,25 @@ body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthe
   box-shadow: none !important;
   transform: none !important;
 }
-body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthead) :is(svg,i) {
+body.dashboard-page :is(.app-header,.dashboard-topbar,.site-masthead) :is(svg,i) {
   color: currentColor;
   stroke: currentColor;
 }
-body.dashboard-page :is(.glass-search,.hs-bar,#hs-input) {
+body.dashboard-page :is(.hs-bar,#hs-input) {
   border: 1px solid var(--border) !important;
   border-radius: 999px !important;
   background: var(--soft) !important;
   color: var(--text) !important;
   box-shadow: none !important;
 }
-body.dashboard-page :is(.glass-search,.hs-bar) input {
+body.dashboard-page :is(.hs-bar) input {
   background: transparent !important;
   color: var(--text) !important;
 }
-body.dashboard-page :is(.glass-search,.hs-bar) input::placeholder { color: var(--muted) !important; }
+body.dashboard-page :is(.hs-bar) input::placeholder { color: var(--muted) !important; }
 
 /* Sidebar remains a sidebar. Its visual language follows Marva's surfaces and type. */
-body.dashboard-page :is(.glass-sidebar,.sidebar) {
+body.dashboard-page :is(.sidebar) {
   background: var(--surface) !important;
   background-image: none !important;
   color: var(--text) !important;
@@ -120,20 +120,20 @@ body.dashboard-page :is(.glass-sidebar,.sidebar) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-body.dashboard-page :is(.glass-sidebar,.sidebar) :is(a,button,span,strong,small,p,h1,h2,h3,h4) {
+body.dashboard-page :is(.sidebar) :is(a,button,span,strong,small,p,h1,h2,h3,h4) {
   font-family: "Inter", Arial, sans-serif !important;
   color: var(--text);
 }
-body.dashboard-page :is(.glass-sidebar,.sidebar) :is(.glass-brand-name,.sidebar__brand) {
+body.dashboard-page :is(.sidebar) :is(.sidebar__brand) {
   font-family: "Sora", Arial, sans-serif !important;
   font-weight: 700 !important;
   color: var(--text) !important;
 }
-body.dashboard-page :is(.glass-nav-heading,.nav-grp,.glass-profile-copy small,.sidebar .nav-grp) {
+body.dashboard-page :is(.nav-grp,.sidebar .nav-grp) {
   color: var(--muted) !important;
   font-family: "Inter", Arial, sans-serif !important;
 }
-body.dashboard-page :is(.glass-nav-link,.sidebar .nav-link,.nav-link) {
+body.dashboard-page :is(.sidebar .nav-link,.nav-link) {
   min-height: 42px;
   margin: 2px 8px;
   padding: 10px 12px;
@@ -145,23 +145,23 @@ body.dashboard-page :is(.glass-nav-link,.sidebar .nav-link,.nav-link) {
   box-shadow: none !important;
   transform: none !important;
 }
-body.dashboard-page :is(.glass-nav-link,.sidebar .nav-link,.nav-link):hover {
+body.dashboard-page :is(.sidebar .nav-link,.nav-link):hover {
   background: var(--soft) !important;
   color: var(--text) !important;
 }
-body.dashboard-page :is(.glass-nav-link.is-active,.sidebar .nav-link.active,.nav-link.active) {
+body.dashboard-page :is(.sidebar .nav-link.active,.nav-link.active) {
   background: var(--soft) !important;
   border-color: var(--border) !important;
   color: var(--text) !important;
   font-weight: 600 !important;
 }
-body.dashboard-page :is(.glass-nav-link.is-active,.sidebar .nav-link.active)::before {
+body.dashboard-page :is(.sidebar .nav-link.active)::before {
   background: var(--accent) !important;
 }
-body.dashboard-page :is(.glass-sidebar,.sidebar) :is(.glass-sidebar-brand,.sidebar__brand) {
+body.dashboard-page :is(.sidebar) :is(.sidebar__brand) {
   border-bottom: 1px solid var(--border) !important;
 }
-body.dashboard-page :is(.glass-sidebar,.sidebar) :is(img,.brand-logo) {
+body.dashboard-page :is(.sidebar) :is(img,.brand-logo) {
   box-shadow: none !important;
 }
 
@@ -286,7 +286,7 @@ body :is(.badge,.pill,.status-badge,.type-badge,.tag,.chip,.filter-chip) {
   box-shadow: none !important;
 }
 body :is(.dropdown-menu,.dropdown-content,.popover,.popover-content,.hdr-menu,.hs-panel,
-.global-search__results,.glass-profile-menu,.notification-panel,#global-notif-panel,
+.global-search__results,.notification-panel,
 .modal,.modal-content,.modal-card,.modal-dialog,.dialog,.toast,.toast-container) {
   background: var(--surface) !important;
   background-image: none !important;
@@ -297,7 +297,7 @@ body :is(.dropdown-menu,.dropdown-content,.popover,.popover-content,.hdr-menu,.h
   backdrop-filter: none !important;
 }
 body :is(.dropdown-menu,.dropdown-content,.popover,.popover-content,.hdr-menu,.hs-panel,
-.global-search__results,.glass-profile-menu,.notification-panel,#global-notif-panel) :is(a,button,span,p,small,strong,label) {
+.global-search__results,.notification-panel,#global-notif-panel) :is(a,button,span,p,small,strong,label) {
   color: var(--text);
 }
 
@@ -330,7 +330,7 @@ body:is(.login-page,.portal-page,.auth-page) :is(button,.btn,[role="button"]) {
 
 /* Printed quotations and receipts retain the original main-branch styles. */
 @media (max-width: 900px) {
-  body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthead) {
+  body.dashboard-page :is(.app-header,.dashboard-topbar,.site-masthead) {
     top: 8px;
     margin: 8px 8px 18px;
     min-height: 58px;
@@ -434,7 +434,7 @@ body.dashboard-workshop .dashboard-topbar .dashboard-topbar-actions {
 
 /* Repoint legacy dashboard accent variables and text accents to Marva's neutral accent. */
 body.dashboard-page :is(.hdr-name em,.hero-title em,.section-kicker,.section-kicker strong,
-.page-section .section-kicker,.accent-bar,.glass-nav-link.is-active,.nav-link.active) {
+.page-section .section-kicker,.accent-bar,.nav-link.active) {
   color: var(--accent) !important;
 }
 body.dashboard-page .accent-bar {
@@ -478,9 +478,9 @@ body.login-page .login-submit .spin { animation:marva-spinner .8s linear infinit
 /* Marva reference header: 62px mobile, 66px desktop, 10px offset, 1200px max, 14px blur. */
 body.dashboard-page .dashboard-topbar,body.dashboard-workshop .dashboard-topbar { position:fixed!important;z-index:1200!important;min-height:62px!important;height:62px!important;max-width:1200px!important;top:10px!important;left:10px!important;right:10px!important;margin:0 auto!important;padding:7px 10px 7px 16px!important;gap:12px!important;border-radius:999px!important;border:1px solid rgba(var(--ink-rgb),.16)!important;background:rgba(var(--bg-rgb),.6)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important; }
 body.dashboard-page .dashboard-topbar.scrolled { background:rgba(var(--bg-rgb),.9)!important;border-color:rgba(var(--ink-rgb),.22)!important;box-shadow:0 8px 30px rgba(var(--shade-rgb),.48)!important; }
-body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthead) :is(.nav-link,.glass-nav-link) { border-radius:999px!important;padding:12px 11px!important;color:var(--muted)!important;background:transparent!important;font-size:12px!important; }
-body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthead) :is(.nav-link,.glass-nav-link):is(:hover,.active,[aria-current="page"]) { color:var(--text)!important;background:rgba(var(--ink-rgb),.08)!important; }
-body.dashboard-page :is(.glass-header,.app-header,.dashboard-topbar,.site-masthead) :is(.nav-pill,.active-pill,.nav-indicator) { border-radius:999px!important;background:rgba(var(--ink-rgb),.1)!important;border:1px solid rgba(var(--ink-rgb),.2)!important;box-shadow:0 0 18px rgba(var(--ink-rgb),.08)!important; }
+body.dashboard-page :is(.app-header,.dashboard-topbar,.site-masthead) :is(.nav-link,.glass-nav-link) { border-radius:999px!important;padding:12px 11px!important;color:var(--muted)!important;background:transparent!important;font-size:12px!important; }
+body.dashboard-page :is(.app-header,.dashboard-topbar,.site-masthead) :is(.nav-link,.glass-nav-link):is(:hover,.active,[aria-current="page"]) { color:var(--text)!important;background:rgba(var(--ink-rgb),.08)!important; }
+body.dashboard-page :is(.app-header,.dashboard-topbar,.site-masthead) :is(.nav-pill,.active-pill,.nav-indicator) { border-radius:999px!important;background:rgba(var(--ink-rgb),.1)!important;border:1px solid rgba(var(--ink-rgb),.2)!important;box-shadow:0 0 18px rgba(var(--ink-rgb),.08)!important; }
 @media(min-width:900px) {
  body.dashboard-page .dashboard-topbar,body.dashboard-workshop .dashboard-topbar { left:50%!important;right:auto!important;width:calc(100% - 40px)!important;transform:translateX(-50%)!important;min-height:66px!important;height:66px!important;padding-inline:18px 14px!important;gap:16px!important; }
 }
@@ -557,822 +557,7 @@ body:not(.dashboard-page):not(.login-page) > main:not(.portal-shell) #reset-mess
 body:not(.dashboard-page):not(.login-page) > main:not(.portal-shell) #reset-message[data-tone="success"] { color:var(--success)!important; }
 body:not(.dashboard-page):not(.login-page) > main:not(.portal-shell) #reset-message[data-tone="info"] { color:var(--muted)!important; }
 
-/* =====================================================================
-MARVA HEADER (header only)
-Target: the shared app header built by js/glass-app-shell.js (#glass-header).
-Source of truth: marvatechnologies .site-header, .brand-lockup, .wordmark-main,
-.menu-button, .header-cta and .theme-icon-btn.
-CSS only. No markup, ID, JS or layout-offset changes. No animation.
-===================================================================== */
-
-/* ---- Bar: fixed beside the sidebar (restores the shell geometry), Marva pill ---- */
-body.dashboard-page.glass-app-shell #glass-header {
-position: fixed;
-top: 12px;
-left: calc(var(--glass-sidebar-width) + 18px);
-right: 18px;
-width: auto;
-max-width: none;
-height: 66px;
-min-height: 0;
-margin: 0;
-padding: 0 14px 0 16px;
-display: flex;
-align-items: center;
-gap: 12px;
-z-index: 1520;
-transform: none;
-color: var(--text) !important;
-border: 1px solid rgba(var(--ink-rgb), .16) !important;
-border-radius: 999px !important;
-background: rgba(var(--bg-rgb), .9) !important;
-background-image: none !important;
--webkit-backdrop-filter: blur(14px) !important;
-backdrop-filter: blur(14px) !important;
-box-shadow: 0 8px 30px rgba(var(--shade-rgb), .28) !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-header { left: 100px; }
-
-/* ---- Brand lockup: Sora wordmark + circular monogram ---- */
-#glass-header .glass-header-brand { display: flex; align-items: center; gap: 11px; flex: none; min-width: 0; }
-#glass-header .glass-header-brand .glass-brand-mark {
-display: grid; place-items: center; flex: none;
-width: 42px; height: 42px; border-radius: 50%;
-border: 1px solid rgba(var(--ink-rgb), .3);
-background: rgba(var(--ink-rgb), .05) !important;
-background-image: none !important;
-color: var(--text) !important;
-box-shadow: none !important;
-font: 700 19px/1 "Sora", Arial, sans-serif !important;
-letter-spacing: 0;
-}
-#glass-header .glass-header-brand strong {
-color: var(--text) !important;
-font: 700 19px/1 "Sora", Arial, sans-serif !important;
-letter-spacing: .06em;
-text-transform: uppercase;
-white-space: nowrap;
-}
-
-/* ---- Menu button: Marva .menu-button (42px ring, two hairlines) ---- */
-#glass-header .glass-icon-button.glass-menu-toggle {
-position: relative; display: grid; place-items: center; flex: none;
-width: 42px !important; height: 42px !important; min-height: 0 !important; padding: 0 !important;
-border: 1px solid rgba(var(--ink-rgb), .35) !important;
-border-radius: 50% !important;
-background: transparent !important;
-color: var(--text) !important;
-box-shadow: none !important;
-}
-#glass-header .glass-menu-toggle > * { display: none !important; }
-#glass-header .glass-menu-toggle::before,
-#glass-header .glass-menu-toggle::after {
-content: ""; position: absolute; left: 50%; width: 16px; height: 1px; margin-left: -8px;
-background: currentColor;
-}
-#glass-header .glass-menu-toggle::before { top: 17px; }
-#glass-header .glass-menu-toggle::after { top: 23px; }
-#glass-header .glass-menu-toggle:hover { border-color: var(--text) !important; background: rgba(var(--ink-rgb), .08) !important; }
-
-/* ---- Search: ONE layer. The pill is the only box; the input inside is flat. ---- */
-#glass-header .glass-search {
-position: relative; display: flex; align-items: center; gap: 10px;
-flex: 1 1 auto; min-width: 0; max-width: 620px; height: 42px; margin: 0 auto; padding: 0 16px;
-border: 1px solid rgba(var(--ink-rgb), .16) !important;
-border-radius: 999px !important;
-background: rgba(var(--ink-rgb), .05) !important;
-background-image: none !important;
-box-shadow: none !important;
-color: var(--muted) !important;
-}
-#glass-header .glass-search:focus-within {
-border-color: rgba(var(--ink-rgb), .5) !important;
-box-shadow: 0 0 0 3px rgba(var(--ink-rgb), .1) !important;
-}
-#glass-header .glass-search > i,
-#glass-header .glass-search > .lucide-stub { flex: none; display: inline-flex; color: var(--muted) !important; }
-#glass-header .glass-search > i svg,
-#glass-header .glass-search > .lucide-stub svg { width: 17px; height: 17px; stroke: currentColor; }
-#glass-header .glass-search input#hs-input {
-flex: 1 1 auto; width: 100%; min-width: 0; height: 100%; min-height: 0 !important;
-margin: 0; padding: 0 !important;
-border: 0 !important; border-radius: 0 !important;
-outline: 0 !important; box-shadow: none !important;
-background: transparent !important; background-image: none !important;
-color: var(--text) !important;
-font: 500 13px/1 "Inter", Arial, sans-serif !important;
--webkit-appearance: none; appearance: none;
-}
-#glass-header .glass-search input#hs-input:focus,
-#glass-header .glass-search input#hs-input:focus-visible {
-border: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important;
-}
-#glass-header .glass-search input#hs-input::placeholder { color: var(--muted) !important; opacity: 1; }
-#glass-header .glass-search input#hs-input::-webkit-search-cancel-button,
-#glass-header .glass-search input#hs-input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
-#glass-header .glass-search kbd {
-flex: none; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important;
-color: var(--muted) !important; font: 500 12px/1 "Inter", Arial, sans-serif;
-}
-
-/* Search results panel: Marva menu card */
-#glass-header .glass-search .hs-panel {
-top: calc(100% + 10px); left: 0; right: 0; padding: 12px;
-border: 1px solid var(--border) !important;
-border-radius: 22px !important;
-background: rgba(var(--bg-rgb), .97) !important;
-background-image: none !important;
-color: var(--text) !important;
--webkit-backdrop-filter: blur(14px) !important;
-backdrop-filter: blur(14px) !important;
-box-shadow: 0 18px 45px rgba(var(--shade-rgb), .45) !important;
-}
-#glass-header .glass-search .hs-chip {
-min-height: 0 !important; padding: 6px 12px !important;
-border: 1px solid var(--border) !important; border-radius: 999px !important;
-background: transparent !important; color: var(--muted) !important;
-font: 500 12px/1.2 "Inter", Arial, sans-serif !important;
-}
-#glass-header .glass-search .hs-chip[aria-pressed="true"] {
-background: var(--text) !important; border-color: var(--text) !important; color: var(--background) !important;
-}
-#glass-header .glass-search .hs-item { border-radius: 14px; color: var(--text) !important; }
-#glass-header .glass-search .hs-item:hover { background: rgba(var(--ink-rgb), .08); }
-#glass-header .glass-search .hs-item small,
-#glass-header .glass-search .hs-empty { color: var(--muted) !important; }
-
-/* ---- Actions ---- */
-#glass-header .glass-header-actions { display: flex; align-items: center; gap: 8px; flex: none; }
-
-/* Primary action: Marva .header-cta (solid inverted pill) */
-#glass-header .glass-job-action {
-display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none;
-height: 40px; min-height: 40px; padding: 0 15px; white-space: nowrap;
-border: 1px solid var(--text) !important;
-border-radius: 999px !important;
-background: var(--text) !important;
-background-image: none !important;
-color: var(--background) !important;
-box-shadow: none !important;
-font: 600 12px/1 "Inter", Arial, sans-serif !important;
-text-decoration: none;
-}
-#glass-header .glass-job-action span,
-#glass-header .glass-job-action svg { color: var(--background) !important; stroke: currentColor; }
-#glass-header .glass-job-action:hover { background: var(--text) !important; opacity: .88; }
-
-/* Circle icon buttons (shop, notifications, theme): Marva .theme-icon-btn */
-#glass-header .glass-header-actions .glass-icon-button,
-#glass-header .glass-header-actions #global-notif-bell {
-position: relative; display: grid; place-items: center; flex: none;
-width: 42px !important; height: 42px !important; min-height: 0 !important; padding: 0 !important;
-border: 1px solid rgba(var(--ink-rgb), .3) !important;
-border-radius: 50% !important;
-background: rgba(var(--ink-rgb), .05) !important;
-background-image: none !important;
-color: var(--text) !important;
-box-shadow: none !important;
-}
-#glass-header .glass-header-actions .glass-icon-button svg,
-#glass-header .glass-header-actions #global-notif-bell svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; }
-#glass-header .glass-header-actions .glass-icon-button:hover,
-#glass-header .glass-header-actions #global-notif-bell:hover {
-border-color: #D97757 !important;
-background: rgba(var(--ink-rgb), .08) !important;
-box-shadow: 0 0 22px rgba(217, 119, 87, .45) !important;
-}
-
-/* Theme icon: drawn in CSS so it always shows (the injected SVG is hidden).
-Dark mode shows the sun (#FFC857), light mode shows the moon (#3B4FD8), as on Marva. */
-#glass-header .theme-toggle {
---ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41'/%3E%3C/svg%3E");
---ti-color: #FFC857;
-overflow: hidden;
-border-color: rgba(var(--ink-rgb), .4) !important;
-}
-html[data-theme="light"] #glass-header .theme-toggle {
---ti: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'/%3E%3C/svg%3E");
---ti-color: #3B4FD8;
-}
-#glass-header .theme-toggle > * { display: none !important; }
-#glass-header .theme-toggle::before {
-content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px;
-background-color: var(--ti-color);
--webkit-mask: var(--ti) center / contain no-repeat;
-mask: var(--ti) center / contain no-repeat;
-}
-
-/* Notification slot keeps the bell on the same baseline */
-#glass-header .glass-notification-slot { display: flex; align-items: center; flex: none; }
-
-/* ---- Responsive ---- */
-@media (max-width: 1180px) {
-#glass-header .glass-header-brand strong { display: none; }
-}
-@media (max-width: 1024px) {
-#glass-header .glass-job-action { width: 42px; height: 42px; padding: 0; border-radius: 50% !important; }
-#glass-header .glass-job-action span { display: none; }
-#glass-header .glass-job-action svg { width: 18px; height: 18px; }
-}
-@media (max-width: 900px) {
-body.dashboard-page.glass-app-shell #glass-header { top: 8px; left: 8px; right: 8px; height: 58px; gap: 8px; padding: 0 9px; }
-#glass-header .glass-search kbd { display: none; }
-#glass-header .glass-header-brand .glass-brand-mark { width: 38px; height: 38px; font-size: 17px; }
-#glass-header .glass-icon-button.glass-menu-toggle,
-#glass-header .glass-header-actions .glass-icon-button,
-#glass-header .glass-header-actions #global-notif-bell,
-#glass-header .glass-job-action { width: 38px !important; height: 38px !important; }
-#glass-header .glass-job-action { min-height: 0; }
-#glass-header .glass-menu-toggle::before { top: 14px; }
-#glass-header .glass-menu-toggle::after { top: 20px; }
-#glass-header .glass-search { height: 38px; padding: 0 12px; gap: 8px; }
-#glass-header .glass-search input#hs-input { font-size: 12px !important; }
-#glass-header .glass-header-actions { gap: 6px; }
-#glass-header .theme-toggle::before { width: 20px; height: 20px; margin: -10px 0 0 -10px; }
-}
-@media (max-width: 480px) {
-#glass-header .glass-header-brand { display: none; }
-body.dashboard-page.glass-app-shell #glass-header { gap: 6px; padding: 0 7px; }
-#glass-header .glass-icon-button.glass-menu-toggle,
-#glass-header .glass-header-actions .glass-icon-button,
-#glass-header .glass-header-actions #global-notif-bell,
-#glass-header .glass-job-action { width: 36px !important; height: 36px !important; }
-#glass-header .glass-menu-toggle::before { top: 13px; }
-#glass-header .glass-menu-toggle::after { top: 19px; }
-#glass-header .glass-search { padding: 0 10px; gap: 6px; }
-#glass-header .glass-header-actions { gap: 4px; }
-}
-@media (max-width: 360px) {
-body.dashboard-page.glass-app-shell #glass-header { gap: 4px; padding: 0 5px; }
-#glass-header .glass-icon-button.glass-menu-toggle,
-#glass-header .glass-header-actions .glass-icon-button,
-#glass-header .glass-header-actions #global-notif-bell,
-#glass-header .glass-job-action { width: 34px !important; height: 34px !important; }
-#glass-header .glass-menu-toggle::before { top: 12px; }
-#glass-header .glass-menu-toggle::after { top: 18px; }
-#glass-header .glass-search > i,
-#glass-header .glass-search > .lucide-stub { display: none; }
-}
-
-
-/* =====================================================================
-MARVA SIDEBAR
-Premium companion treatment for #glass-sidebar.
-CSS only. Preserves the shell geometry, DOM hooks, drawer states and all
-navigation/profile behavior. No motion or hover transforms.
-===================================================================== */
-
-/* ---- Floating surface and fixed shell geometry ---- */
-body.dashboard-page.glass-app-shell {
-  --glass-sidebar-width: 264px !important;
-}
-body.dashboard-page.glass-app-shell.glass-sidebar-collapsed {
-  --glass-sidebar-width: 82px !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar {
-  position: fixed !important;
-  top: 12px !important;
-  bottom: 12px !important;
-  left: 12px !important;
-  width: 252px !important;
-  max-width: calc(100vw - 24px) !important;
-  box-sizing: border-box !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 0 !important;
-  overflow: visible !important;
-  padding: 12px !important;
-  border: 1px solid rgba(var(--ink-rgb), .16) !important;
-  border-radius: 28px !important;
-  background: rgba(var(--bg-rgb), .9) !important;
-  background-image: none !important;
-  color: var(--text) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  backdrop-filter: blur(14px) !important;
-  box-shadow: 0 8px 30px rgba(var(--shade-rgb), .28) !important;
-  z-index: 1500 !important;
-  isolation: isolate;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar,
-body.dashboard-page.glass-app-shell #glass-sidebar * {
-  box-sizing: border-box;
-  font-family: "Inter", Arial, sans-serif !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar :is(a,button) {
-  -webkit-tap-highlight-color: transparent;
-  text-decoration: none !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar :is(a,button):focus-visible {
-  outline: 2px solid rgba(var(--ink-rgb), .5) !important;
-  outline-offset: 3px !important;
-  box-shadow: none !important;
-}
-
-/* ---- Brand lockup: same monogram and wordmark as the header ---- */
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-sidebar-brand {
-  position: relative !important;
-  flex: 0 0 auto !important;
-  min-height: 66px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 11px !important;
-  margin: 0 2px 12px !important;
-  padding: 2px 4px 14px !important;
-  border: 0 !important;
-  border-bottom: 1px solid rgba(var(--ink-rgb), .14) !important;
-  background: transparent !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-brand-mark {
-  width: 42px !important;
-  height: 42px !important;
-  min-width: 42px !important;
-  display: grid !important;
-  place-items: center !important;
-  flex: 0 0 42px !important;
-  border: 1px solid rgba(var(--ink-rgb), .3) !important;
-  border-radius: 50% !important;
-  background: rgba(var(--ink-rgb), .05) !important;
-  color: var(--text) !important;
-  box-shadow: none !important;
-  font: 700 19px/1 "Sora", Arial, sans-serif !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-brand-name {
-  min-width: 0 !important;
-  overflow: hidden !important;
-  color: var(--text) !important;
-  font: 700 19px/1 "Sora", Arial, sans-serif !important;
-  letter-spacing: .06em !important;
-  text-transform: uppercase !important;
-  white-space: nowrap !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-sidebar-close {
-  display: none !important;
-  width: 38px !important;
-  height: 38px !important;
-  min-width: 38px !important;
-  min-height: 38px !important;
-  margin-left: auto !important;
-  padding: 0 !important;
-  place-items: center !important;
-  border: 1px solid rgba(var(--ink-rgb), .3) !important;
-  border-radius: 50% !important;
-  background: rgba(var(--ink-rgb), .05) !important;
-  color: var(--text) !important;
-  box-shadow: none !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-sidebar-close svg {
-  width: 17px !important;
-  height: 17px !important;
-  stroke: currentColor !important;
-  stroke-width: 1.8 !important;
-}
-
-/* ---- Navigation: independently scrollable, pinned brand and account ---- */
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-sidebar-nav {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  width: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 15px !important;
-  margin: 0 !important;
-  padding: 8px 0 12px !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-sidebar-nav:hover {
-  scrollbar-color: rgba(var(--ink-rgb), .24) transparent;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-sidebar-nav::-webkit-scrollbar {
-  width: 6px;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-sidebar-nav::-webkit-scrollbar-track {
-  background: transparent;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-sidebar-nav::-webkit-scrollbar-thumb {
-  border-radius: 99px;
-  background: transparent;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-sidebar-nav:hover::-webkit-scrollbar-thumb {
-  background: rgba(var(--ink-rgb), .24);
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-group {
-  display: flex !important;
-  flex: 0 0 auto !important;
-  flex-direction: column !important;
-  gap: 4px !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-heading {
-  min-height: 22px !important;
-  display: flex !important;
-  align-items: center !important;
-  margin: 8px 12px 4px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  background: transparent !important;
-  color: var(--muted) !important;
-  font: 600 10px/1.2 "Inter", Arial, sans-serif !important;
-  letter-spacing: .14em !important;
-  text-transform: uppercase !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link {
-  position: relative !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  min-height: 44px !important;
-  height: 44px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  margin: 0 !important;
-  padding: 0 13px !important;
-  overflow: hidden !important;
-  border: 1px solid transparent !important;
-  border-radius: 999px !important;
-  background: transparent !important;
-  color: var(--muted) !important;
-  font: 500 13px/1.2 "Inter", Arial, sans-serif !important;
-  letter-spacing: 0 !important;
-  box-shadow: none !important;
-  text-align: left !important;
-  white-space: nowrap !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link > i,
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link > .lucide-stub {
-  width: 20px !important;
-  min-width: 20px !important;
-  height: 20px !important;
-  display: inline-flex !important;
-  flex: 0 0 20px !important;
-  align-items: center !important;
-  justify-content: center !important;
-  color: var(--muted) !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link > i svg,
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link > .lucide-stub svg {
-  width: 18px !important;
-  height: 18px !important;
-  stroke: currentColor !important;
-  stroke-width: 1.8 !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link > span {
-  min-width: 0 !important;
-  overflow: hidden !important;
-  color: inherit !important;
-  font: 500 13px/1.2 "Inter", Arial, sans-serif !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link:hover {
-  border-color: transparent !important;
-  background: rgba(var(--ink-rgb), .06) !important;
-  color: var(--text) !important;
-  box-shadow: none !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link:hover > i {
-  color: var(--text) !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link.is-active,
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link[aria-current="page"] {
-  border-color: rgba(var(--ink-rgb), .2) !important;
-  background: rgba(var(--ink-rgb), .1) !important;
-  color: var(--text) !important;
-  font-weight: 600 !important;
-  box-shadow: 0 0 18px rgba(var(--ink-rgb), .08) !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link.is-active::before,
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link[aria-current="page"]::before {
-  content: "" !important;
-  position: absolute !important;
-  left: 7px !important;
-  top: 50% !important;
-  width: 3px !important;
-  height: 17px !important;
-  border-radius: 99px !important;
-  background: var(--accent) !important;
-  transform: translateY(-50%) !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link.is-active > i,
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link[aria-current="page"] > i {
-  color: var(--accent) !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link.is-active > span,
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link[aria-current="page"] > span {
-  color: var(--text) !important;
-  font-weight: 600 !important;
-}
-
-/* ---- Account card and profile menu ---- */
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile-wrap {
-  position: relative !important;
-  flex: 0 0 auto !important;
-  width: 100% !important;
-  margin: 8px 0 0 !important;
-  padding: 12px 0 0 !important;
-  border-top: 1px solid rgba(var(--ink-rgb), .14) !important;
-  background: transparent !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile {
-  width: 100% !important;
-  min-width: 0 !important;
-  min-height: 60px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  margin: 0 !important;
-  padding: 8px 10px !important;
-  border: 1px solid rgba(var(--ink-rgb), .16) !important;
-  border-radius: 20px !important;
-  background: rgba(var(--ink-rgb), .045) !important;
-  color: var(--text) !important;
-  text-align: left !important;
-  box-shadow: none !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-avatar {
-  width: 38px !important;
-  height: 38px !important;
-  min-width: 38px !important;
-  display: grid !important;
-  flex: 0 0 38px !important;
-  place-items: center !important;
-  overflow: hidden !important;
-  border: 1px solid rgba(var(--ink-rgb), .28) !important;
-  border-radius: 50% !important;
-  background: rgba(var(--ink-rgb), .08) !important;
-  color: var(--text) !important;
-  font: 700 12px/1 "Sora", Arial, sans-serif !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-avatar img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  border-radius: inherit !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile-copy {
-  min-width: 0 !important;
-  flex: 1 1 auto !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  gap: 4px !important;
-  overflow: hidden !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile-copy strong {
-  max-width: 100% !important;
-  overflow: hidden !important;
-  color: var(--text) !important;
-  font: 600 13px/1.2 "Sora", Arial, sans-serif !important;
-  text-overflow: ellipsis !important;
-  white-space: nowrap !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile-copy small {
-  color: var(--muted) !important;
-  font: 500 11px/1.2 "Inter", Arial, sans-serif !important;
-  text-transform: capitalize !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile > i,
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile > .lucide-stub {
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  color: var(--muted) !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile > i svg,
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile > .lucide-stub svg {
-  width: 15px !important;
-  height: 15px !important;
-  stroke: currentColor !important;
-  stroke-width: 1.8 !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile-menu {
-  position: absolute !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: calc(100% + 10px) !important;
-  z-index: 1550 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 5px !important;
-  padding: 10px !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 22px !important;
-  background: rgba(var(--bg-rgb), .97) !important;
-  background-image: none !important;
-  color: var(--text) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
-  backdrop-filter: blur(14px) !important;
-  box-shadow: 0 18px 45px rgba(var(--shade-rgb), .45) !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile-menu[hidden] {
-  display: none !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile-menu :is(a,button) {
-  width: 100% !important;
-  min-height: 44px !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  margin: 0 !important;
-  padding: 0 12px !important;
-  border: 1px solid transparent !important;
-  border-radius: 999px !important;
-  background: transparent !important;
-  color: var(--text) !important;
-  font: 500 13px/1.2 "Inter", Arial, sans-serif !important;
-  text-align: left !important;
-  box-shadow: none !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile-menu :is(a,button):hover {
-  background: rgba(var(--ink-rgb), .07) !important;
-  color: var(--text) !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile-menu :is(a,button) svg {
-  width: 17px !important;
-  height: 17px !important;
-  stroke: currentColor !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile-menu button[data-glass-signout] {
-  margin-top: 3px !important;
-  border-top-color: rgba(var(--ink-rgb), .12) !important;
-  color: var(--muted) !important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-profile-menu button[data-glass-signout]:hover {
-  background: rgba(var(--ink-rgb), .06) !important;
-  color: var(--text) !important;
-}
-
-/* ---- Collapsed icon rail: keep the established 82px shell geometry ---- */
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar {
-  width: 82px !important;
-  padding: 10px 8px !important;
-  align-items: center !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-sidebar-brand {
-  width: 100% !important;
-  justify-content: center !important;
-  margin: 0 0 10px !important;
-  padding: 2px 0 12px !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-brand-name,
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-heading,
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-link > span,
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-profile-copy,
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-profile > i {
-  display: none !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-sidebar-nav {
-  align-items: center !important;
-  gap: 10px !important;
-  padding: 6px 0 10px !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-group {
-  width: 100% !important;
-  gap: 5px !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-heading {
-  display: block !important;
-  width: 28px !important;
-  min-height: 1px !important;
-  height: 1px !important;
-  margin: 8px auto !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-  background: rgba(var(--ink-rgb), .18) !important;
-  font-size: 0 !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-link {
-  width: 46px !important;
-  min-width: 46px !important;
-  height: 46px !important;
-  min-height: 46px !important;
-  justify-content: center !important;
-  gap: 0 !important;
-  padding: 0 !important;
-  margin: 0 auto !important;
-  border-radius: 999px !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-link > i {
-  width: 20px !important;
-  min-width: 20px !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-link.is-active::before,
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-link[aria-current="page"]::before {
-  left: 3px !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-profile-wrap {
-  display: flex !important;
-  justify-content: center !important;
-  padding-top: 10px !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-profile {
-  width: 48px !important;
-  min-width: 48px !important;
-  min-height: 48px !important;
-  height: 48px !important;
-  justify-content: center !important;
-  padding: 4px !important;
-  border-radius: 50% !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-avatar {
-  width: 38px !important;
-  min-width: 38px !important;
-  height: 38px !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-profile-menu {
-  left: calc(100% + 10px) !important;
-  right: auto !important;
-  bottom: 0 !important;
-  width: 220px !important;
-}
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-link[title] {
-  cursor: pointer;
-}
-
-/* ---- Drawer: preserve the existing open/closed transform and visibility rules ---- */
-body.dashboard-page.glass-app-shell .glass-sidebar-backdrop {
-  background: rgba(var(--shade-rgb), .5) !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-@media (max-width: 900px) {
-  body.dashboard-page.glass-app-shell #glass-sidebar {
-    top: 0 !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    width: min(320px, calc(100vw - 24px)) !important;
-    max-width: calc(100vw - 24px) !important;
-    padding: 12px !important;
-    border-radius: 0 28px 28px 0 !important;
-    z-index: 1600 !important;
-  }
-  body.dashboard-page.glass-app-shell #glass-sidebar .glass-sidebar-close {
-    display: grid !important;
-  }
-  body.dashboard-page.glass-app-shell #glass-sidebar .glass-sidebar-brand {
-    min-height: 58px !important;
-    padding-bottom: 12px !important;
-  }
-  body.dashboard-page.glass-app-shell #glass-sidebar .glass-brand-name {
-    font-size: 17px !important;
-  }
-  body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar {
-    width: min(320px, calc(100vw - 24px)) !important;
-    padding: 12px !important;
-  }
-  body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-brand-name,
-  body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-heading,
-  body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-link > span,
-  body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-profile-copy,
-  body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-profile > i {
-    display: initial !important;
-  }
-  body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-heading {
-    width: auto !important;
-    min-height: 22px !important;
-    height: auto !important;
-    margin: 8px 12px 4px !important;
-    background: transparent !important;
-    font-size: 10px !important;
-  }
-  body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-link {
-    width: 100% !important;
-    min-width: 0 !important;
-    height: 44px !important;
-    min-height: 44px !important;
-    justify-content: flex-start !important;
-    gap: 12px !important;
-    padding: 0 13px !important;
-    margin: 0 !important;
-  }
-  body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-profile {
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 60px !important;
-    height: auto !important;
-    justify-content: flex-start !important;
-    padding: 8px 10px !important;
-    border-radius: 20px !important;
-  }
-  body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-profile-menu {
-    left: 0 !important;
-    right: 0 !important;
-    bottom: calc(100% + 10px) !important;
-    width: auto !important;
-  }
-}
-
+/* Shared header and sidebar styling lives in css/glass-app-shell.css. */
 
 /* ---- Marva type system: Sora headings, Inter body, JetBrains Mono for labels and numbers ---- */
 body :is(.section-kicker,.stat-card__label,.portal-kicker,.jc-kicker,.quotation-paper-kicker,.quotation-category-label,.quotation-status-pill,.sys-tag,.objective-chip,.global-search__group-label,.sidebar-account__role,.eyebrow,.badge,.pill,.chip,.status-pill,.stat-label,.kpi-label,table th,.table th),
@@ -1507,71 +692,3 @@ body :is(.spin,.spinner,.loading-spinner,.lucide-loader-circle,.fa-spinner) { co
 :root[data-theme="light"] .technicians-reconfirm__card a { color:var(--accent)!important; }
 :root[data-theme="light"] .technicians-reconfirm__icon { color:var(--accent)!important; background:rgba(var(--accent-rgb),.1)!important; border-color:rgba(var(--accent-rgb),.28)!important; }
 :root[data-theme="light"] #technicians-reconfirm-message { color:var(--danger)!important; }
-
-/* ======== Sidebar tree: folder buttons (with icons) toggle, sub-modules (coloured dots) navigate ======== */
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder { display:block; width:100%; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder-btn {
-  position:relative; width:100%; min-width:0; height:44px; min-height:44px; display:flex; align-items:center; gap:12px;
-  margin:0; padding:0 13px; overflow:hidden; border:1px solid transparent!important; border-radius:999px!important; background:transparent!important;
-  color:var(--muted)!important; font:500 13px/1.2 "Inter",Arial,sans-serif!important; letter-spacing:0; text-align:left; white-space:nowrap;
-  cursor:pointer; box-shadow:none!important; -webkit-appearance:none; appearance:none; transition:background .16s,color .16s,border-color .16s;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder-btn > :first-child { width:20px; min-width:20px; height:20px; flex:0 0 20px; display:inline-flex; align-items:center; justify-content:center; color:var(--muted); }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder-btn > span { min-width:0; overflow:hidden; text-overflow:ellipsis; color:inherit; font:inherit; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder-btn > :last-child { width:16px; min-width:16px; height:16px; flex:0 0 16px; margin-left:auto; display:inline-flex; align-items:center; justify-content:center; opacity:.7; transition:transform .2s ease; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder-btn svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.8; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder-btn > :last-child svg { width:15px; height:15px; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder.is-open > .glass-nav-folder-btn > :last-child { transform:rotate(180deg); }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder.is-open > .glass-nav-folder-btn { color:var(--text)!important; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder-btn:hover { background:rgba(var(--ink-rgb),.06)!important; color:var(--text)!important; }
-
-/* Sub-modules hang under the folder label: the text starts exactly where the folder's label starts. */
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-sub { display:grid; grid-template-rows:0fr; transition:grid-template-rows .22s ease; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder.is-open > .glass-nav-sub { grid-template-rows:1fr; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-sub-inner { position:relative; min-height:0; overflow:hidden; visibility:hidden; transition:visibility 0s .22s; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder.is-open > .glass-nav-sub > .glass-nav-sub-inner { visibility:visible; transition-delay:0s; padding:2px 0 4px; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-sub-inner::before { content:""; position:absolute; left:24px; top:2px; bottom:23px; width:1px; background:rgba(var(--ink-rgb),.16); }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-sublink {
-  position:relative; width:100%; box-sizing:border-box; height:38px; display:flex; align-items:center; margin:0; padding:0 12px 0 45px;
-  overflow:hidden; border:1px solid transparent; border-radius:14px; background:transparent; color:var(--muted);
-  font:500 12.5px/1.2 "Inter",Arial,sans-serif; text-decoration:none; white-space:nowrap; text-overflow:ellipsis;
-  transition:background .16s,color .16s,border-color .16s;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-sublink::after { content:""; position:absolute; left:24px; top:50%; width:8px; height:1px; background:rgba(var(--ink-rgb),.16); }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-dot { position:absolute; left:32px; top:50%; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:var(--dot,#8A96A3); transition:transform .16s,box-shadow .16s; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-sublink > span:last-child { min-width:0; overflow:hidden; text-overflow:ellipsis; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-sublink:hover { background:rgba(var(--ink-rgb),.06); color:var(--text); }
-
-/* Active = three signals that don't rely on colour alone: accent bar, filled/outlined row, heavier text (plus aria-current). */
-body.dashboard-page.glass-app-shell #glass-sidebar :is(.glass-nav-link,.glass-nav-sublink).is-active,
-body.dashboard-page.glass-app-shell #glass-sidebar :is(.glass-nav-link,.glass-nav-sublink)[aria-current="page"],
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder[data-has-active] > .glass-nav-folder-btn[aria-expanded="false"],
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-folder[data-has-active] > .glass-nav-folder-btn {
-  border-color:rgba(var(--accent-rgb),.34)!important; background:rgba(var(--accent-rgb),.12)!important; color:var(--text)!important;
-  font-weight:600!important; box-shadow:none!important;
-}
-body.dashboard-page.glass-app-shell #glass-sidebar :is(.glass-nav-sublink.is-active,.glass-nav-sublink[aria-current="page"],.glass-nav-folder[data-has-active] > .glass-nav-folder-btn[aria-expanded="false"])::before,
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-folder[data-has-active] > .glass-nav-folder-btn::before {
-  content:""; position:absolute; left:7px; top:50%; width:3px; height:17px; border-radius:99px; background:var(--accent); transform:translateY(-50%);
-}
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-sublink.is-active .glass-dot { transform:scale(1.35); box-shadow:0 0 0 3px rgba(var(--accent-rgb),.22); }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-sublink.is-active > span:last-child { color:var(--text); font-weight:600; }
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-folder[data-has-active] > .glass-nav-folder-btn[aria-expanded="false"] > :first-child,
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-folder[data-has-active] > .glass-nav-folder-btn > :first-child { color:var(--accent); }
-body.dashboard-page.glass-app-shell #glass-sidebar :is(.glass-nav-folder-btn,.glass-nav-sublink,.glass-nav-link):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-@media (forced-colors:active) {
-  body.dashboard-page.glass-app-shell #glass-sidebar :is(.glass-nav-link,.glass-nav-sublink).is-active { outline:2px solid Highlight; }
-}
-@media (prefers-reduced-motion:reduce) {
-  body.dashboard-page.glass-app-shell #glass-sidebar :is(.glass-nav-sub,.glass-nav-sub-inner,.glass-nav-folder-btn > :last-child,.glass-dot) { transition:none!important; }
-}
-
-/* Narrow rail: folders show only their icon; clicking one opens the full sidebar. */
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-folder { display:flex; justify-content:center; }
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-folder-btn { width:46px; min-width:46px; height:46px; min-height:46px; justify-content:center; gap:0; padding:0; margin:0 auto; }
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-folder-btn > span,
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-folder-btn > :last-child,
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-sub { display:none!important; }
-body.dashboard-page.glass-sidebar-collapsed.glass-app-shell #glass-sidebar .glass-nav-folder-btn::before { left:3px!important; }
-/* Home's icon matches the folder icons so every label starts at the same x. */
-body.dashboard-page.glass-app-shell #glass-sidebar .glass-nav-link > svg { width:20px; min-width:20px; height:20px; flex:0 0 20px; stroke:currentColor; stroke-width:1.8; }

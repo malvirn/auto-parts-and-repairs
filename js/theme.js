@@ -84,7 +84,7 @@
   var saved = null;
   try {
     var theme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-    saved = JSON.parse(sessionStorage.getItem("apr-shell2:" + theme) || "null");
+    saved = JSON.parse(sessionStorage.getItem("apr-shell3:" + theme) || "null");
   } catch (e) {}
   if (!saved || !saved.html) return;
   var style = document.createElement("style");
