@@ -161,3 +161,53 @@ test.describe("Checklist / Vehicle inspection", () => {
     await expect(page.locator("#tab-checklists")).toHaveAttribute("aria-pressed", "false");
   });
 });
+
+const QUOTES = {
+  quotations: [
+    { id: "q1", quotation_number: 1024, walk_in_name: "Tendai Moyo", prepared_by: "Anna", created_at: "2026-12-10T08:00:00Z", status: "Approved", total_usd: 1250.5, total_zig: 32000 },
+    { id: "q2", quotation_number: 1025, walk_in_name: "Rudo K", prepared_by: "Anna", created_at: "2026-11-01T08:00:00Z", status: "Draft", total_usd: 80, total_zig: 2100 },
+  ],
+  sales_orders: [{ id: "o1", order_number: 501, walk_in_name: "Farai N", created_at: "2026-12-11T08:00:00Z", status: "Pending", total_usd: 300, total_zig: 7800 }],
+};
+
+test.describe("Quotations", () => {
+  test.beforeEach(async ({ page }) => { await seed(page, { rows: QUOTES }); });
+
+  test("statuses are badges, money is right-aligned and actions stay collapsed until asked for", async ({ page }) => {
+    await openPage(page, "pages/quotations.html");
+    await expect(page.locator("#quotations-table .status-badge.status-approved")).toHaveText("Approved");
+    await expect(page.locator("#quotations-table .status-badge.status-draft")).toHaveText("Draft");
+    await expect(page.locator("#quotations-table .status-badge.status-expired")).toHaveCount(1);
+    const align = await page.evaluate(() => getComputedStyle(document.querySelector("#quotations-table td.num")).textAlign);
+    expect(align).toBe("right");
+    const actions = page.locator(".quotation-actions-row").first();
+    await expect(actions).toBeHidden();
+    await page.locator(".quotation-row").first().click();
+    await expect(actions).toBeVisible();
+    await expect(actions.getByRole("button", { name: /Amend/ })).toBeVisible();
+  });
+
+  test("the creation form is numbered, labelled and keeps the total and Save in view", async ({ page }) => {
+    await openPage(page, "pages/quotations.html");
+    await expect(page.locator("#quotation-form .q-section-num")).toHaveCount(6);
+    for (const name of ["Unit cost ($)", "Selling ($)", "Markup %", "Sundry price ($)"]) await expect(page.getByLabel(name, { exact: true })).toBeVisible();
+    // The page keeps its own validation; the labels show which fields it requires.
+    await expect(page.locator("label[for='quote-walkin-name'] .req")).toHaveCount(1);
+    await expect(page.locator("label[for='quote-walkin-phone'] .req")).toHaveCount(1);
+    const sticky = await page.evaluate(() => getComputedStyle(document.querySelector(".q-save-bar")).position);
+    expect(sticky).toBe("sticky");
+  });
+
+  test("on a phone the lists become labelled cards with nothing cut off", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openPage(page, "pages/quotations.html");
+    const report = await page.evaluate(() => {
+      const row = document.querySelector("#quotations-table .quotation-row");
+      const cells = [...row.querySelectorAll("td[data-label]")];
+      return { display: getComputedStyle(row).display, labels: cells.map(td => getComputedStyle(td, "::before").content), right: Math.max(...cells.map(td => td.getBoundingClientRect().right)), vw: innerWidth };
+    });
+    expect(report.display).toBe("grid");
+    expect(report.labels).toContain('"Total USD"');
+    expect(report.right).toBeLessThanOrEqual(report.vw);
+  });
+});

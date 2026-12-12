@@ -41,30 +41,42 @@ export function clearFieldError(input) {
 }
 
 export function requiredHints({ trigger, fields, when = () => true }) {
-  const button = typeof trigger === "string" ? document.getElementById(trigger) : trigger;
-  const rules = fields.map(rule => ({ ...rule, el: document.getElementById(rule.id) })).filter(rule => rule.el);
-  rules.forEach(({ el }) => {
+  // Fields are looked up by id each time: some pages re-render their forms after load.
+  const current = () => fields.map(rule => ({ ...rule, el: document.getElementById(rule.id) })).filter(rule => rule.el);
+  const mark = () => current().forEach(({ el }) => {
+    if (el.dataset.requiredHint === "1") return;
+    el.dataset.requiredHint = "1";
     el.setAttribute("aria-required", "true");
     const label = labelFor(el);
     if (label && !label.querySelector(".req")) {
-      const mark = document.createElement("span");
-      mark.className = "req";
-      mark.setAttribute("aria-hidden", "true");
-      mark.textContent = "*";
+      const star = document.createElement("span");
+      star.className = "req";
+      star.setAttribute("aria-hidden", "true");
+      star.textContent = "*";
       // Keep the label text and its asterisk on one line.
-      const text = [...label.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+      const text = [...label.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
+        || [...label.children].find(child => child.matches("span:not(.req):not(.label-line)") && !child.querySelector("input, select, textarea"));
       const line = document.createElement("span");
       line.className = "label-line";
-      if (text) { text.replaceWith(line); line.append(text, mark); } else { label.prepend(line); line.append(mark); }
+      if (text) { text.replaceWith(line); line.append(text, star); } else { label.prepend(line); line.append(star); }
     }
-    const clear = () => { if (filled(el)) clearFieldError(el); };
-    el.addEventListener("input", clear);
-    el.addEventListener("change", clear);
   });
-  button?.addEventListener("click", () => {
-    if (!when()) return;
+  mark();
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; mark(); });
+  }).observe(document.body, { childList: true, subtree: true });
+  const ids = new Set(fields.map(rule => rule.id));
+  const clear = event => { const el = event.target; if (ids.has(el?.id) && filled(el)) clearFieldError(el); };
+  document.addEventListener("input", clear, true);
+  document.addEventListener("change", clear, true);
+  document.addEventListener("click", event => {
+    const button = typeof trigger === "string" ? document.getElementById(trigger) : trigger;
+    if (!button || !(event.target === button || button.contains(event.target)) || !when()) return;
     let first = null;
-    rules.forEach(({ el, message }) => {
+    current().forEach(({ el, message }) => {
       if (el.closest("[hidden], .hidden") || filled(el)) { clearFieldError(el); return; }
       el.setAttribute("aria-invalid", "true");
       errorNode(el).textContent = message;

@@ -60,7 +60,8 @@
     if (!container.isConnected) return;
     const records = recordsFor(container);
     if (container.closest("[data-no-progressive]")) {
-      records.forEach(record => { record.hidden = false; });
+      // Only undo hiding this script did; rows the page hides itself (e.g. collapsed details) stay hidden.
+      records.forEach(record => { if (record.dataset.progressiveHidden === "1") { record.hidden = false; delete record.dataset.progressiveHidden; } });
       container.parentElement?.querySelector(':scope > .centric-pagination-wrap[data-for="' + CSS.escape(container.id || "record-list") + '"]')?.remove();
       return;
     }
@@ -74,6 +75,7 @@
     container.dataset.progressivePage = String(page);
     records.forEach((record, index) => {
       record.hidden = index < (page - 1) * PAGE_SIZE || index >= page * PAGE_SIZE;
+      if (record.hidden) record.dataset.progressiveHidden = "1"; else delete record.dataset.progressiveHidden;
     });
     let wrap = container.parentElement?.querySelector(':scope > .centric-pagination-wrap[data-for="' + CSS.escape(key) + '"]');
     if (!wrap) {
