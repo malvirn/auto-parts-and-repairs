@@ -305,3 +305,53 @@ test.describe("Shop / Inventory", () => {
     await expect(page.locator('#parts-table tr:first-child td[data-label="Stock"]')).toBeVisible();
   });
 });
+
+test.describe("Customers", () => {
+  const customers = [
+    { id: "c1", customer_code: "CID-014", full_name: "Tendai Moyo", phone: "+263 77 123 4567", email: "t@gmail.com", created_at: "2026-11-02T08:00:00Z", vehicles: [{ id: "v1", license_plate: "ABC 1234", make: "Toyota", model: "Hilux", year: 2018 }, { id: "v2", license_plate: "AFG 9921" }] },
+    { id: "c2", customer_code: "CID-015", full_name: "Rudo Banda", is_company: true, company_name: "Banda Logistics", supervisor_name: "Rudo Banda", phone: "+263 71 555 0000", created_at: "2026-12-01T08:00:00Z", vehicles: [] },
+  ];
+
+  test("directory shows contact and plates, and actions name the customer", async ({ page }) => {
+    await seed(page, { rows: { customers } });
+    await openPage(page, "pages/customers.html");
+    await expect(page.locator("#customers-table tr")).toHaveCount(2);
+    await expect(page.locator("#customer-directory-description")).toHaveText("2 active customers");
+    const first = page.locator('#customers-table tr[data-customer-id="c1"]');
+    await expect(first.locator(".plate-chip")).toHaveCount(2);
+    await expect(first.locator(".customer-phone")).toHaveAttribute("href", "tel:+263771234567");
+    await expect(page.locator('#customers-table tr[data-customer-id="c2"] .customer-muted')).toHaveText("No vehicle yet");
+    await expect(first.locator(".customer-job-card")).toHaveAttribute("aria-label", "Open job card for Tendai Moyo");
+    await expect(page.locator("#customer-cancel-edit")).toBeHidden();
+    expect(page.pageErrors).toEqual([]);
+  });
+
+  test("search matches plates without spaces and explains an empty result", async ({ page }) => {
+    await seed(page, { rows: { customers } });
+    await openPage(page, "pages/customers.html");
+    await page.locator("#customer-directory-search").fill("afg9921");
+    await expect(page.locator("#customers-table tr[data-customer-id]")).toHaveCount(1);
+    await expect(page.locator("#customer-directory-description")).toHaveText(/1 of 2 customers match/);
+    await page.locator("#customer-directory-search").fill("zzz");
+    await expect(page.locator("#customers-table strong")).toHaveText(/No customers match/);
+    await page.locator("[data-clear-customer-search]").click();
+    await expect(page.locator("#customers-table tr[data-customer-id]")).toHaveCount(2);
+    await expect(page.locator("#customer-directory-search")).toBeFocused();
+  });
+
+  test("form is grouped, marks required fields and the directory fits each width", async ({ page }) => {
+    await seed(page, { rows: { customers } });
+    await openPage(page, "pages/customers.html");
+    await expect(page.locator(".customer-form__group")).toHaveCount(2);
+    await expect(page.locator(".label-line:has(#cust-name-label) .req")).toHaveCount(1);
+    await expect(page.locator(".label-line:has(#cust-phone-label) .req")).toHaveCount(1);
+    for (const width of [1440, 1024, 768, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      const over = await page.evaluate(() => {
+        const t = document.querySelector(".customer-directory table");
+        return Math.max(t.scrollWidth - t.parentElement.clientWidth, document.documentElement.scrollWidth - innerWidth);
+      });
+      expect(over).toBeLessThanOrEqual(2);
+    }
+  });
+});

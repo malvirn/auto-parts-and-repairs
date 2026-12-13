@@ -71,10 +71,24 @@ async function fetchCustomersList() {
 }
 
 function renderCustomersList(data) {
-  const term = document.getElementById("customer-directory-search")?.value.trim().toLocaleLowerCase() || "";
-  data = data.filter(c => [c.full_name,c.customer_code,c.company_name,c.phone,c.email].filter(Boolean).join(" ").toLocaleLowerCase().includes(term));
+  const rawTerm = document.getElementById("customer-directory-search")?.value.trim() || "";
+  const term = rawTerm.toLocaleLowerCase();
+  const total = data.length;
+  // Search also matches plates, ignoring spaces, so "ABC1234" finds "ABC 1234".
+  const squash = value => value.replace(/\s+/g, "");
+  data = data.filter(c => {
+    const haystack = [c.full_name,c.customer_code,c.company_name,c.phone,c.email,...(c.vehicles || []).map(v => v.license_plate)].filter(Boolean).join(" ").toLocaleLowerCase();
+    return haystack.includes(term) || (term && squash(haystack).includes(squash(term)));
+  });
+  const summary = document.getElementById("customer-directory-description");
+  if (summary) summary.textContent = term ? `${data.length} of ${total} customer${total === 1 ? "" : "s"} match “${rawTerm}”` : `${total} active customer${total === 1 ? "" : "s"}`;
+  if (!data.length && term) {
+    tableBody.innerHTML = `<tr><td colspan="5" class="customer-empty"><div class="apr-state apr-state--empty"><div class="apr-state__icon"><i data-lucide="search-x"></i></div><div class="apr-state__copy"><strong>No customers match “${escapeHtml(rawTerm)}”</strong><p>Check the spelling, try a phone number or plate, or add them as a new customer.</p><button type="button" class="btn" data-clear-customer-search>Clear search</button></div></div></td></tr>`;
+    if (window.lucide) lucide.createIcons();
+    return;
+  }
   if (!data.length) {
-    tableBody.innerHTML = '<tr><td colspan="4" class="customer-empty"><div class="apr-state apr-state--empty"><div class="apr-state__icon"><i data-lucide="user-plus"></i></div><div class="apr-state__copy"><strong>No customers yet</strong><p>Add a customer above to build your directory.</p></div></div></td></tr>';
+    tableBody.innerHTML = '<tr><td colspan="5" class="customer-empty"><div class="apr-state apr-state--empty"><div class="apr-state__icon"><i data-lucide="user-plus"></i></div><div class="apr-state__copy"><strong>No customers yet</strong><p>Add a customer above to build your directory.</p></div></div></td></tr>';
     if (window.lucide) lucide.createIcons();
     return;
   }
@@ -86,8 +100,9 @@ function renderCustomersList(data) {
     <tr data-customer-id="${escapeHtml(c.id)}">
       <td data-label="Customer ID"><span class="customer-id-chip">${escapeHtml(c.customer_code || "—")}</span></td>
       <td data-label="Name / Company"><div class="customer-name-cell"><span class="customer-avatar"><i data-lucide="${c.is_company ? "building-2" : "user-round"}"></i></span><span><strong>${escapeHtml(customerLabel || "—")}</strong>${c.is_company ? `<small>Supervisor: ${escapeHtml(c.supervisor_name || c.full_name || "—")}</small>` : ""}</span></div></td>
-      <td data-label="Date"><span class="customer-date"><i data-lucide="calendar-days"></i>${escapeHtml(dateLabel)}</span></td>
-      <td data-label="Actions"><div class="customer-row-actions"><button type="button" class="btn customer-edit" data-edit-customer="${escapeHtml(c.id)}"><i data-lucide="pencil"></i><span>Edit</span></button><button type="button" class="btn btn--primary customer-job-card" data-open-job-card="${escapeHtml(c.id)}" data-vehicle-id="${escapeHtml(c.vehicles?.[0]?.id || "")}"><i data-lucide="car-front"></i><span>Open Job Card</span></button></div></td>
+      <td data-label="Contact & vehicles"><div class="customer-contact">${c.phone ? `<a class="customer-phone" href="tel:${escapeHtml(c.phone.replace(/[^+\d]/g, ""))}">${escapeHtml(c.phone)}</a>` : `<span class="customer-muted">No phone</span>`}${(c.vehicles || []).filter(v => v.license_plate).length ? `<span class="customer-plates">${(c.vehicles || []).filter(v => v.license_plate).map(v => `<span class="plate-chip" title="${escapeHtml([v.make, v.model, v.year].filter(Boolean).join(" ") || "Vehicle")}">${escapeHtml(v.license_plate)}</span>`).join("")}</span>` : `<span class="customer-muted">No vehicle yet</span>`}</div></td>
+      <td data-label="Added"><span class="customer-date"><i data-lucide="calendar-days"></i>${escapeHtml(dateLabel)}</span></td>
+      <td data-label="Actions" class="actions"><div class="customer-row-actions"><button type="button" class="btn customer-edit" data-edit-customer="${escapeHtml(c.id)}" aria-label="Edit ${escapeHtml(customerLabel || "customer")}"><i data-lucide="pencil"></i><span>Edit</span></button><button type="button" class="btn btn--primary customer-job-card" data-open-job-card="${escapeHtml(c.id)}" data-vehicle-id="${escapeHtml(c.vehicles?.[0]?.id || "")}" aria-label="Open job card for ${escapeHtml(customerLabel || "customer")}"><i data-lucide="car-front"></i><span>Open Job Card</span></button></div></td>
     </tr>`;
   }).join("");
   if (window.lucide) lucide.createIcons();
@@ -98,11 +113,17 @@ async function loadCustomers() {
     await hydrate("customers:active-list", fetchCustomersList, renderCustomersList);
   } catch (error) {
     console.error("Error loading customers:", error);
-    tableBody.innerHTML = `<tr><td colspan="4" class="customer-empty"><div class="apr-state apr-state--error" role="alert"><div class="apr-state__icon"><i data-lucide="triangle-alert"></i></div><div class="apr-state__copy"><strong>Customers could not be loaded</strong><p>${escapeHtml(error.message)} This is usually a connection, server, or account-permission problem. Check your connection and retry.</p></div></div></td></tr>`;
+    tableBody.innerHTML = `<tr><td colspan="5" class="customer-empty"><div class="apr-state apr-state--error" role="alert"><div class="apr-state__icon"><i data-lucide="triangle-alert"></i></div><div class="apr-state__copy"><strong>Customers could not be loaded</strong><p>${escapeHtml(error.message)} This is usually a connection, server, or account-permission problem. Check your connection and retry.</p></div></div></td></tr>`;
   }
 }
 
 tableBody?.addEventListener("click", async event => {
+  if (event.target.closest("[data-clear-customer-search]")) {
+    const search = document.getElementById("customer-directory-search");
+    if (search) { search.value = ""; search.focus(); }
+    loadCustomers();
+    return;
+  }
   const jobButton = event.target.closest("[data-open-job-card]");
   if (jobButton) {
     const params = new URLSearchParams({ new: "1", customer: jobButton.dataset.openJobCard });

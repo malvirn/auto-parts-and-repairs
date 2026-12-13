@@ -102,9 +102,6 @@
       margin: 0 0 24px !important;
     }
     body.customer-page .customer-form .field { grid-column: span 2; }
-    body.customer-page .customer-form .field:nth-child(3) { grid-column: span 3; }
-    body.customer-page .customer-form .field:nth-child(4) { grid-column: span 3; }
-    body.customer-page .customer-form .field:nth-child(5) { grid-column: span 3; }
     body.customer-page .customer-form__actions {
       grid-column: 1 / -1;
       display: flex;
@@ -359,6 +356,7 @@ body.dashboard-page.module-customers .main :is(.table-wrap,.table-container,.tab
 </style>
   <link rel="stylesheet" href="/css/marva-reskin.css?v=phase1">
   <link rel="stylesheet" href="../css/system-neumorphism.css?v=phase1">
+  <link rel="stylesheet" href="../css/modules.css?v=phase2">
 </head>
 <body class="dashboard-page system-page customer-page dashboard-workshop module-customers">
   <div class="app-shell">
@@ -379,6 +377,8 @@ body.dashboard-page.module-customers .main :is(.table-wrap,.table-container,.tab
       <section class="page-section">
         <div class="section-heading"><div><p class="section-kicker" id="customer-form-kicker">New record</p><h2><i class="section-heading-icon" data-lucide="user-plus"></i><span id="customer-form-heading">Add Customer</span></h2></div><span class="section-note">Customer details and vehicle registration</span></div>
         <form id="customer-form" class="customer-form panel">
+        <p class="customer-form__required-note"><span class="req" aria-hidden="true">*</span> Required</p>
+        <h3 class="customer-form__group" id="customer-group-details"><span class="customer-form__group-num">1</span> Customer details</h3>
         <div class="field customer-kind-field">
           <label for="cust-account-kind">Customer Type</label>
           <select id="cust-account-kind" required>
@@ -387,11 +387,11 @@ body.dashboard-page.module-customers .main :is(.table-wrap,.table-container,.tab
           </select>
         </div>
         <div class="field" id="cust-company-name-field" hidden>
-          <label for="cust-company-name">Company Name</label>
+          <label for="cust-company-name"><span class="label-line">Company Name <span class="req" aria-hidden="true">*</span></span></label>
           <input type="text" id="cust-company-name" placeholder="Enter registered company name">
         </div>
         <div class="field">
-          <label id="cust-name-label" for="cust-name">Full Name</label>
+          <span class="label-line"><label id="cust-name-label" for="cust-name">Full Name</label><span class="req" aria-hidden="true">*</span></span>
           <input type="text" id="cust-name" placeholder="e.g. Tendai Moyo" required />
         </div>
         <select id="cust-type" hidden aria-hidden="true" tabindex="-1">
@@ -407,13 +407,18 @@ body.dashboard-page.module-customers .main :is(.table-wrap,.table-container,.tab
           <small class="customer-optional">Automatically assigned. Only managers can change it.</small>
         </div>
         <div class="field">
-          <label id="cust-phone-label" for="cust-phone">Phone Number</label>
+          <span class="label-line"><label id="cust-phone-label" for="cust-phone">Phone Number</label><span class="req" aria-hidden="true">*</span></span>
           <input type="tel" id="cust-phone" placeholder="77 123 4567" title="Choose a country code and enter a valid phone number" required />
         </div>
         <div class="field" id="cust-landline-field" hidden>
           <label for="cust-landline">Landline</label>
           <input type="tel" id="cust-landline" placeholder="Company landline">
         </div>
+        <div class="field" id="customer-email-field">
+          <label id="customer-email-label" for="customer-email">Email <span class="customer-optional">(optional)</span></label>
+          <input type="email" id="customer-email" placeholder="customer@gmail.com" />
+        </div>
+        <h3 class="customer-form__group" id="customer-group-vehicle"><span class="customer-form__group-num">2</span> Vehicle <span class="customer-optional">(optional — add now or on the job card)</span></h3>
         <div class="field">
           <label for="cust-plate">Vehicle Plate Number <span class="customer-optional">(optional)</span></label>
           <input type="text" id="cust-plate" placeholder="e.g. ABC 1234" />
@@ -424,10 +429,6 @@ body.dashboard-page.module-customers .main :is(.table-wrap,.table-container,.tab
         <div class="field"><label for="cust-year">Year</label><input id="cust-year" type="number" min="1970" max="2030" /></div>
         <div class="field"><label for="cust-chassis">Chassis Number</label><input id="cust-chassis" /></div>
         <div class="field"><label for="cust-engine">Engine Number</label><input id="cust-engine" /></div>
-        <div class="field">
-          <label id="customer-email-label" for="customer-email">Email <span class="customer-optional">(optional)</span></label>
-          <input type="email" id="customer-email" placeholder="customer@gmail.com" />
-        </div>
         <div class="customer-form__actions">
           <button type="submit" id="customer-submit-button" class="btn btn--primary"><i data-lucide="user-plus"></i> Add Customer</button>
           <button type="button" id="customer-cancel-edit" class="btn" hidden>Cancel edit</button>
@@ -440,20 +441,20 @@ body.dashboard-page.module-customers .main :is(.table-wrap,.table-container,.tab
       </section>
 
       <section class="page-section">
-        <div class="section-heading"><div><p class="section-kicker">Customer directory</p><h2><i class="section-heading-icon" data-lucide="users"></i><span id="customer-directory-title">Registered Customers</span></h2></div><span class="section-note">Vehicles and repeat visits</span></div>
+        <div class="section-heading"><div><p class="section-kicker">Customer directory</p><h2><i class="section-heading-icon" data-lucide="users"></i><span id="customer-directory-title">Registered Customers</span></h2></div><span class="section-note">Search by name, CID, company, phone, email or plate</span></div>
         <div class="customer-directory-toolbar">
           <p id="customer-directory-description" aria-live="polite">Active customer records</p>
           <label class="customer-directory-search" for="customer-directory-search">Search customers
-            <input id="customer-directory-search" type="search" placeholder="Name, CID, company or phone">
+            <input id="customer-directory-search" type="search" placeholder="Name, CID, phone or plate" autocomplete="off">
           </label>
         </div>
         <div class="panel customer-directory">
         <table>
           <thead>
-            <tr><th>Customer ID</th><th>Name / Company</th><th>Date</th><th>Actions</th></tr>
+            <tr><th>Customer ID</th><th>Name / Company</th><th>Contact &amp; vehicles</th><th>Added</th><th><span class="sr-only">Actions</span></th></tr>
           </thead>
           <tbody id="customers-table">
-            <tr><td colspan="4" class="customer-empty"><div class="apr-state apr-state--loading"><div class="apr-state__icon"><i data-lucide="loader-circle"></i></div><div class="apr-state__copy"><strong>Loading customers</strong><p>Fetching the latest customer directory…</p></div></div></td></tr>
+            <tr><td colspan="5" class="customer-empty"><div class="apr-state apr-state--loading"><div class="apr-state__icon"><i data-lucide="loader-circle"></i></div><div class="apr-state__copy"><strong>Loading customers</strong><p>Fetching the latest customer directory…</p></div></div></td></tr>
           </tbody>
         </table>
         </div>
@@ -466,7 +467,7 @@ body.dashboard-page.module-customers .main :is(.table-wrap,.table-container,.tab
   <script type="module" src="../js/app.js"></script>
   <script type="module" src="../js/notifications.js?v=phase1"></script>
   <script type="module" src="../js/phone-inputs.js"></script>
-  <script type="module" src="../js/customers.js?v=customer-glass-actions-date-1"></script>
+  <script type="module" src="../js/customers.js?v=phase2"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       if (window.lucide) lucide.createIcons();
