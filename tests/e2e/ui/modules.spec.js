@@ -355,3 +355,35 @@ test.describe("Customers", () => {
     }
   });
 });
+
+test.describe("Role visibility after the module changes", () => {
+  const parts = [{ id: "p1", name: "Oil filter", part_number: "OF-22", category: "Engine Parts", cost_price: 4, selling_price: 9, quantity_in_stock: 1, minimum_stock: 5 }];
+
+  test("workshop role still loses money, sale and stock-editing controls", async ({ page }) => {
+    await seed(page, { role: "workshop", rows: { parts } });
+    await openPage(page, "pages/shop.html");
+    await expect(page.locator("body")).toHaveAttribute("data-role", "workshop");
+    for (const id of ["#shop-quick-sale", "#shop-add-part", "#shop-stock-summary", "#shop-restocks"]) await expect(page.locator(id)).toBeHidden();
+    await expect(page.locator("#parts-table tr")).toHaveCount(1);
+    await expect(page.locator("#parts-table .status-badge")).toHaveText("Low stock");
+    await expect(page.locator("#parts-table button").first()).toBeHidden();
+    expect(page.pageErrors).toEqual([]);
+  });
+
+  test("workshop role cannot create quotations or reach the invoice action", async ({ page }) => {
+    await seed(page, { role: "workshop" });
+    await openPage(page, "pages/quotations.html");
+    await expect(page.locator("#quotation-create")).toBeHidden();
+    await expect(page.locator(".q-save-bar")).toBeHidden();
+    await openPage(page, "pages/repairs.html");
+    await expect(page.locator("#s-inv")).toBeHidden();
+    expect(page.pageErrors).toEqual([]);
+  });
+
+  test("super admin keeps every control", async ({ page }) => {
+    await seed(page, { rows: { parts } });
+    await openPage(page, "pages/shop.html");
+    for (const id of ["#shop-quick-sale", "#shop-add-part", "#shop-stock-summary"]) await expect(page.locator(id)).toBeVisible();
+    await expect(page.locator("#parts-table .edit-part-btn")).toBeVisible();
+  });
+});
