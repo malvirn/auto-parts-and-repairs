@@ -136,3 +136,25 @@
     word-break: break-word;
   }
 }
+
+
+/* Keep data-heavy tables and checkout controls inside narrow viewports. */
+@media (max-width: 800px) {
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    table-layout: fixed;
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory :is(th, td) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+@media (max-width: 520px) {
+  :root[data-theme="light"] #quick-sale-form .pos-payment-panel {
+    overflow-x: clip !important;
+  }
+}
