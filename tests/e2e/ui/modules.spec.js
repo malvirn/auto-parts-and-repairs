@@ -351,7 +351,7 @@ test.describe("Customers", () => {
         const t = document.querySelector(".customer-directory table");
         return Math.max(t.scrollWidth - t.parentElement.clientWidth, document.documentElement.scrollWidth - innerWidth);
       });
-      expect(over).toBeLessThanOrEqual(2);
+      expect(over, `customer directory overflow at ${width}px`).toBeLessThanOrEqual(2);
     }
   });
 });
