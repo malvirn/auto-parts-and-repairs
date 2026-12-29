@@ -94,7 +94,7 @@ test.describe("Theme consistency", () => {
       seen.shortFields.push(...r.shortFields.map(t => url + ": " + t));
     }
     expect([...seen.buttonRadius]).toEqual(["6px"]);
-    expect([...seen.fieldRadius]).toEqual(["10px"]);
+    expect([...seen.fieldRadius]).toEqual(["6px"]);
     expect(seen.shortButtons).toEqual([]);
     expect(seen.shortFields).toEqual([]);
   });
@@ -107,7 +107,7 @@ test.describe("Theme consistency", () => {
     const outline = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor }; });
     expect(outline.style).toBe("solid");
     expect(outline.width).toBe("2px");
-    expect(outline.color).toBe("rgb(95, 224, 160)");
+    expect(outline.color).toBe("rgb(36, 155, 104)");
   });
 
   for (const scheme of ["light", "dark"]) {
