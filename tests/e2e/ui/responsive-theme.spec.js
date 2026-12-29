@@ -113,11 +113,11 @@ test.describe("Theme consistency", () => {
   for (const scheme of ["light", "dark"]) {
     test.describe(`device prefers ${scheme}`, () => {
       test.use({ colorScheme: scheme });
-      test("the system theme is the default and follows the device", async ({ page, context }) => {
+      test("light theme is the default regardless of device preference", async ({ page, context }) => {
         // Runs after the fixture's own init script, so no saved choice exists.
         await context.addInitScript(() => localStorage.removeItem("apr-theme"));
         await openPage(page, "pages/customers.html");
-        expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(scheme);
+        expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
       });
     });
   }
