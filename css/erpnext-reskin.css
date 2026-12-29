@@ -158,3 +158,27 @@
     overflow-x: clip !important;
   }
 }
+
+
+@media (max-width: 760px) {
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory tbody {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory tbody tr:not(:has(td[colspan])) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory td {
+    grid-template-columns: minmax(70px, .6fr) minmax(0, 1fr);
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory td :is(span, strong, a, button) {
+    max-width: 100%;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
