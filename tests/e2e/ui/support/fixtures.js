@@ -21,7 +21,7 @@ export const AUTH_PAGES = [
 // Errors that come from the stub having no business data, not from the interface.
 export const DATA_ERRORS = [/exchange rate has not been set/i];
 
-export async function prepareContext(context, { theme = "dark" } = {}) {
+export async function prepareContext(context, { theme = "light" } = {}) {
   await context.route(/^https?:\/\/(?!localhost)/, route => route.fulfill({ status: 204, body: "" }));
   await context.route(/supabase-js|supabase\.js/, route => route.fulfill({ contentType: "text/javascript", body: supabaseStub }));
   await context.route(/lucide/, route => route.fulfill({ contentType: "text/javascript", body: lucideStub }));
