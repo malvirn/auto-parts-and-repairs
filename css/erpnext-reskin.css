@@ -84,3 +84,55 @@
 }
 @media(prefers-reduced-motion:reduce) {:root[data-theme="light"] body.dashboard-page.glass-app-shell *, :root[data-theme="light"] #glass-app-chrome * { transition:none !important; animation:none !important; }
 }
+
+/* Small-screen fixes for dense checkout and customer directory layouts. */
+@media (max-width: 520px) {
+  :root[data-theme="light"] #quick-sale-form .pos-layout,
+  :root[data-theme="light"] #quick-sale-form .pos-checkout,
+  :root[data-theme="light"] #quick-sale-form .pos-payment-panel,
+  :root[data-theme="light"] #quick-sale-form .pos-fields.form-grid,
+  :root[data-theme="light"] #quick-sale-form .pos-fields .field {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  :root[data-theme="light"] #quick-sale-form .pos-fields.form-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  :root[data-theme="light"] #quick-sale-form .pos-fields :is(label, input, select) {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  :root[data-theme="light"] #quick-sale-form .pos-payment-panel h3 {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 760px) {
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory,
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory table {
+    table-layout: fixed;
+    overflow: hidden;
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory tbody tr {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory td {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
