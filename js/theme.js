@@ -1,4 +1,4 @@
-// Theme: "system" (default, follows the device), "light" or "dark".
+// Theme: "light" (default), "system" (follows the device), or "dark".
 (function () {
   var mode = "light";
   try { mode = localStorage.getItem("apr-theme") || "light"; } catch (e) {}
