@@ -1,7 +1,7 @@
 // Theme: "system" (default, follows the device), "light" or "dark".
 (function () {
   var mode = "light";
-  try { mode = localStorage.getItem("apr-theme") || "system"; } catch (e) {}
+  try { mode = localStorage.getItem("apr-theme") || "light"; } catch (e) {}
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function apply() {
     var theme = mode === "system" ? (mq && mq.matches ? "dark" : "light") : mode;
