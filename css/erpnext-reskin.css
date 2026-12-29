@@ -1,12 +1,18 @@
 /* Car Management System — ERPNext-inspired application skin.
    Presentation only: existing page markup, IDs, forms and data handlers remain in place. */
-:root[data-theme="light"] {
-  --background:#f5f7f9; --surface:#ffffff; --surface-2:#f7f8fa;
+:root[data-theme="light"]:not(#mh), :root[data-theme="light"]:not(#mh) body {
+  --background:#f5f7f9; --surface:#ffffff; --surface-2:#f7f8fa; --surface-alt:var(--surface);
   --text:#202a35; --muted:#6b7785; --border:#e4e8ed; --border-strong:#cbd3dc;
-  --accent:#249b68; --accent-rgb:36,155,104; --accent-hover:#1e855a;
-  --success:#249b68; --success-rgb:36,155,104; --warning:#d98b32; --warning-rgb:217,139,50;
-  --danger:#d9534f; --danger-rgb:217,83,79; --input-bg:#fff; --input-border:#d8dee6;
+  --accent:#249b68; --accent-rgb:36,155,104; --accent-hover:#1e855a; --accent-dim:rgba(36,155,104,.24);
+  --primary:var(--accent); --on-accent:#fff;
+  --success:#249b68; --success-rgb:36,155,104; --ok:var(--success);
+  --warning:#d98b32; --warning-rgb:217,139,50; --warn:var(--warning);
+  --danger:#d9534f; --danger-rgb:217,83,79; --info:#4d89c8; --info-rgb:77,137,200;
+  --header-bg:rgba(245,247,249,.78); --header-solid:rgba(255,255,255,.96); --soft:rgba(32,42,53,.05);
+  --pure:#000; --pure-inv:#fff; --deep:#edf1f4; --ink-rgb:32,42,53; --shade-rgb:30,45,60; --bg-rgb:245,247,249;
+  --input-bg:#fff; --input-border:#d8dee6;
   --shadow:0 2px 8px rgba(30,45,60,.06); --shadow-pop:0 12px 32px rgba(30,45,60,.14);
+  --focus-ring:0 0 0 3px rgba(36,155,104,.18);
 }html[data-theme="light"]:has(body.dashboard-page) { background:#f5f7f9 !important; color-scheme:light; }:root[data-theme="light"] body.dashboard-page.glass-app-shell {
   --shell-gap:0px; --shell-sidebar:248px; --shell-rail:68px; --shell-header-h:60px;
   background:#f5f7f9 !important; color:#202a35 !important; padding:0 !important;
