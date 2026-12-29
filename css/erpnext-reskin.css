@@ -112,7 +112,7 @@
     overflow-wrap: anywhere;
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory,
   :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory table {
     width: 100% !important;
