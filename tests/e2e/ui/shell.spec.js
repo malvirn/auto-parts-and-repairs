@@ -163,7 +163,7 @@ test.describe("Mobile navigation drawer", () => {
     await page.locator(".glass-sidebar-backdrop").click({ position: { x: 370, y: 400 } });
     await expect(page.locator("#glass-sidebar")).toBeHidden();
     await page.locator("#glass-header .glass-menu-toggle").click();
-    await page.getByRole("button", { name: "Jobs" }).click();
+    await page.getByRole("button", { name: "Workshop" }).click();
     await Promise.all([page.waitForURL(/repairs/), page.getByRole("link", { name: "Job Cards" }).click()]);
     await page.locator("#glass-header").waitFor();
     await expect(page.locator("body")).not.toHaveClass(/glass-drawer-open/);
