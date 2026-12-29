@@ -66,7 +66,7 @@ test.describe("Repairs / Job Cards", () => {
     await expect(page.locator(".job-step legend")).toHaveCount(5);
     for (const id of ["f-cust", "f-name", "f-fault"]) await expect(page.locator("#" + id)).toHaveAttribute("aria-required", "true");
     // Placeholder-only vehicle fields now have real labels
-    for (const name of ["Make", "Model", "Year", "Registration plate"]) await expect(page.getByLabel(name, { exact: true })).toBeVisible();
+    for (const name of ["Make", "Model", "Year", "Registration plate"]) await expect(page.locator("#v-build").getByLabel(name, { exact: true })).toBeVisible();
     // Fields the page hides stay hidden
     await expect(page.locator("#f-company-driver-fields")).toBeHidden();
     await expect(page.locator("#f-landline-wrap")).toBeHidden();
@@ -164,7 +164,7 @@ test.describe("Checklist / Vehicle inspection", () => {
 
 const QUOTES = {
   quotations: [
-    { id: "q1", quotation_number: 1024, walk_in_name: "Tendai Moyo", prepared_by: "Anna", created_at: "2026-12-10T08:00:00Z", status: "Approved", total_usd: 1250.5, total_zig: 32000 },
+    { id: "q1", quotation_number: 1024, walk_in_name: "Tendai Moyo", prepared_by: "Anna", created_at: "2026-12-25T08:00:00Z", status: "Approved", total_usd: 1250.5, total_zig: 32000 },
     { id: "q2", quotation_number: 1025, walk_in_name: "Rudo K", prepared_by: "Anna", created_at: "2026-11-01T08:00:00Z", status: "Draft", total_usd: 80, total_zig: 2100 },
   ],
   sales_orders: [{ id: "o1", order_number: 501, walk_in_name: "Farai N", created_at: "2026-12-11T08:00:00Z", status: "Pending", total_usd: 300, total_zig: 7800 }],
@@ -351,7 +351,7 @@ test.describe("Customers", () => {
         const t = document.querySelector(".customer-directory table");
         return Math.max(t.scrollWidth - t.parentElement.clientWidth, document.documentElement.scrollWidth - innerWidth);
       });
-      expect(over).toBeLessThanOrEqual(2);
+      expect(over, `customer directory overflow at ${width}px`).toBeLessThanOrEqual(2);
     }
   });
 });

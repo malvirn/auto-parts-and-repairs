@@ -3,22 +3,22 @@ import { initNetworkStatus } from "./network-status.js?v=icon-only-network-20261
 import "./modal-manager.js?v=phase2";
 
 const NAV = [
-  { title: "Home", items: [{ label: "Home", href: "index.html", icon: "house", page: "index", roles: ["super_admin"] }] },
+  { title: "Overview", items: [{ label: "Home", href: "index.html", icon: "house", page: "index", roles: ["super_admin"] }] },
   { title: "Customers", items: [
     { label: "Customers", href: "pages/customers.html", icon: "users", page: "customers", roles: ["super_admin","staff"] }
   ]},
-  { title: "Jobs", icon: "wrench", items: [
+  { title: "Workshop", icon: "wrench", items: [
     { label: "Job Cards", href: "pages/repairs.html", color: "#F58A4B", page: "repairs", roles: ["super_admin","staff","workshop"] },
     { label: "Vehicle Checklist", href: "pages/checklist.html", color: "#60A5FA", page: "checklist", roles: ["super_admin","staff","workshop"] },
     { label: "Quotations", href: "pages/quotations.html", color: "#A78BFA", page: "quotations", roles: ["super_admin","staff","workshop"] },
     { label: "Billing & Receipts", href: "pages/receipts.html", color: "#34D399", page: "receipts", roles: ["super_admin","staff","accounting"] }
   ]},
-  { title: "Stock", icon: "package", items: [
-    { label: "Parts & Quick Sale", href: "pages/shop.html", color: "#34D399", page: "shop" },
+  { title: "Inventory", icon: "package", items: [
+    { label: "Parts & Sales", href: "pages/shop.html", color: "#34D399", page: "shop" },
     { label: "Suppliers", href: "pages/suppliers.html", color: "#2DD4BF", page: "suppliers", roles: ["super_admin","staff","workshop","accounting"] },
     { label: "Landed Cost", href: "pages/landed-cost.html", color: "#F472B6", page: "landed-cost", roles: ["super_admin","accounting"] }
   ]},
-  { title: "More", icon: "ellipsis", items: [
+  { title: "Finance & Admin", icon: "ellipsis", items: [
     { label: "Technicians & Payroll", href: "pages/technicians.html", color: "#A78BFA", page: "technicians", roles: ["super_admin","accounting"] },
     { label: "Commissions", href: "pages/commissions.html", color: "#FACC15", page: "commissions", roles: ["super_admin","accounting"] },
     { label: "Cashbook", href: "pages/cashbook.html", color: "#F58A4B", page: "cashbook", roles: ["super_admin","accounting"] },
@@ -97,20 +97,20 @@ function pageContext() {
 
 function buildSidebar(current) {
   return '<aside class="glass-sidebar" id="glass-sidebar" aria-label="Main navigation">' +
-    '<div class="glass-sidebar-brand"><span class="glass-brand-mark" aria-hidden="true">C</span><span class="glass-brand-name">Centric Auto</span>' +
+    '<div class="glass-sidebar-brand"><span class="glass-brand-mark" aria-hidden="true">CM</span><span class="glass-brand-name">Car Management System</span>' +
     '<button class="glass-icon-button glass-sidebar-close" type="button" aria-label="Close navigation">' + icon("x") + '</button></div>' +
     '<nav class="glass-sidebar-nav" aria-label="Modules">' + navGroups(current) + '</nav></aside>';
 }
 
 function buildHeader() {
-  const accountName = document.body.dataset.accountName || "Centric Auto User";
+  const accountName = document.body.dataset.accountName || "Car Management System";
   const accountRole = (role() || "staff").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
   return '<header class="glass-header" id="glass-header">' +
     '<div class="glass-header-start">' +
     '<button class="glass-icon-button glass-menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="glass-sidebar" aria-expanded="true">' + icon("panel-left") + '</button>' +
-    '<a class="glass-header-brand" href="' + esc(hrefFor("index.html")) + '" aria-label="Centric Auto home"><span class="glass-brand-mark" aria-hidden="true">C</span><strong>Centric Auto</strong></a>' +
+    '<a class="glass-header-brand" href="' + esc(hrefFor("index.html")) + '" aria-label="Car Management System home"><span class="glass-brand-mark" aria-hidden="true">CM</span><strong>Car Management System</strong></a>' +
     '<div class="glass-page-context" aria-live="polite"></div></div>' +
-    '<div class="glass-search hs" id="hs" role="search"><i data-lucide="search" aria-hidden="true"></i><input id="hs-input" type="search" placeholder="Search jobs, customers, parts..." autocomplete="off" aria-label="Search the system"><kbd aria-hidden="true">/</kbd>' +
+    '<div class="glass-search hs" id="hs" role="search"><i data-lucide="search" aria-hidden="true"></i><input id="hs-input" type="search" placeholder="Search customers, vehicles, job cards, parts..." autocomplete="off" aria-label="Search the system"><kbd aria-hidden="true">/</kbd>' +
     '<div class="hs-panel" id="hs-panel" hidden><div class="hs-chips" id="hs-chips" role="group" aria-label="Search categories"></div><div id="hs-results" aria-live="polite"></div></div></div>' +
     '<div class="glass-header-actions"><a class="glass-job-action" href="' + esc(hrefFor("pages/repairs.html")) + '?new=1">' + icon("plus") + '<span>Job Card</span></a>' +
     '<a class="glass-icon-button glass-shop-action" href="' + esc(hrefFor("pages/shop.html")) + '" aria-label="Open shop" title="Shop">' + icon("shopping-cart") + '</a>' +
@@ -460,7 +460,7 @@ export function initializeGlassAppShell() {
   supabase.auth.getUser().then(({ data }) => {
     const user = data?.user;
     if (!user) return;
-    const name = document.body.dataset.accountName || user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Centric Auto User";
+    const name = document.body.dataset.accountName || user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Car Management System";
     paintAccount(root, name, document.body.dataset.accountEmail || user.email, user.user_metadata?.avatar_url || user.user_metadata?.picture);
     cacheShell(root, sig);
   }).catch(error => console.warn("Profile details unavailable:", error));

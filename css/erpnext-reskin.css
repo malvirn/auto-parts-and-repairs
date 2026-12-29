@@ -1,0 +1,192 @@
+/* Car Management System — ERPNext-inspired application skin.
+   Presentation only: existing page markup, IDs, forms and data handlers remain in place. */
+:root[data-theme="light"]:not(#mh), :root[data-theme="light"]:not(#mh) body {
+  --background:#f5f7f9; --surface:#ffffff; --surface-2:#f7f8fa; --surface-alt:var(--surface);
+  --radius-xs:4px; --radius-control:6px; --radius-card:8px; --radius-menu:8px; --radius-modal:8px;
+  --radius-sm:var(--radius-control); --radius:var(--radius-card); --radius-lg:var(--radius-modal);
+  --text:#202a35; --muted:#6b7785; --border:#e4e8ed; --border-strong:#cbd3dc;
+  --accent:#249b68; --accent-rgb:36,155,104; --accent-hover:#1e855a; --accent-dim:rgba(36,155,104,.24);
+  --primary:var(--accent); --on-accent:#fff;
+  --success:#249b68; --success-rgb:36,155,104; --ok:var(--success);
+  --warning:#d98b32; --warning-rgb:217,139,50; --warn:var(--warning);
+  --danger:#d9534f; --danger-rgb:217,83,79; --info:#4d89c8; --info-rgb:77,137,200;
+  --header-bg:rgba(245,247,249,.78); --header-solid:rgba(255,255,255,.96); --soft:rgba(32,42,53,.05);
+  --pure:#000; --pure-inv:#fff; --deep:#edf1f4; --ink-rgb:32,42,53; --shade-rgb:30,45,60; --bg-rgb:245,247,249;
+  --input-bg:#fff; --input-border:#d8dee6;
+  --shadow:0 2px 8px rgba(30,45,60,.06); --shadow-pop:0 12px 32px rgba(30,45,60,.14);
+  --focus-ring:0 0 0 3px rgba(36,155,104,.18);
+}html[data-theme="light"]:has(body.dashboard-page) { background:#f5f7f9 !important; color-scheme:light; }:root[data-theme="light"] body.dashboard-page.glass-app-shell {
+  --shell-gap:0px; --shell-sidebar:248px; --shell-rail:68px; --shell-header-h:60px;
+  background:#f5f7f9 !important; color:#202a35 !important; padding:0 !important;
+  font-family:Inter,Arial,sans-serif !important;
+}:root[data-theme="light"] body.dashboard-page.glass-app-shell::before { background:#f5f7f9 !important; }:root[data-theme="light"] #glass-header, :root[data-theme="light"] #glass-sidebar {
+  background:#fff !important; color:#263442 !important; border:0 !important;
+  box-shadow:0 1px 4px rgba(20,35,50,.09) !important; backdrop-filter:none !important;
+}:root[data-theme="light"] #glass-sidebar {
+  top:0 !important; left:0 !important; bottom:0 !important; width:248px !important;
+  border-right:1px solid #e6eaf0 !important; border-radius:0 !important;
+  box-shadow:none !important; padding:14px 12px !important;
+}:root[data-theme="light"] body.glass-sidebar-collapsed #glass-sidebar { width:68px !important; }:root[data-theme="light"] #glass-header {
+  top:0 !important; left:248px !important; right:0 !important; height:60px !important;
+  padding:0 22px !important; border-radius:0 !important; border-bottom:1px solid #e6eaf0 !important;
+  box-shadow:none !important;
+}:root[data-theme="light"] body.glass-sidebar-collapsed #glass-header { left:68px !important; }:root[data-theme="light"] #glass-sidebar .glass-sidebar-brand { min-height:52px !important; padding:0 8px 14px !important; border-bottom:1px solid #edf0f3 !important; }:root[data-theme="light"] #glass-sidebar .glass-brand-mark, :root[data-theme="light"] #glass-header .glass-brand-mark {
+  width:34px !important; height:34px !important; border:0 !important; border-radius:9px !important;
+  background:#e7f5ee !important; color:#208557 !important; font-size:16px !important;
+}:root[data-theme="light"] #glass-sidebar .glass-brand-name { color:#263442 !important; font:700 14px/1.2 Inter,Arial,sans-serif !important; letter-spacing:-.02em !important; }:root[data-theme="light"] #glass-header .glass-header-brand strong { color:#263442 !important; text-transform:none !important; letter-spacing:-.02em !important; font-size:14px !important; }:root[data-theme="light"] #glass-sidebar .glass-nav-heading { color:#8994a1 !important; font-size:10px !important; letter-spacing:.09em !important; font-weight:700 !important; }:root[data-theme="light"] #glass-sidebar .glass-nav-link, :root[data-theme="light"] #glass-sidebar .glass-nav-folder-btn, :root[data-theme="light"] #glass-sidebar .glass-nav-sublink {
+  color:#536170 !important; border-radius:7px !important; min-height:36px !important; font-size:13px !important;
+}:root[data-theme="light"] #glass-sidebar .glass-nav-link:hover, :root[data-theme="light"] #glass-sidebar .glass-nav-folder-btn:hover, :root[data-theme="light"] #glass-sidebar .glass-nav-sublink:hover {
+  background:#f1f5f3 !important; color:#208557 !important;
+}:root[data-theme="light"] #glass-sidebar .glass-nav-link.is-active, :root[data-theme="light"] #glass-sidebar .glass-nav-sublink.is-active {
+  background:#e8f5ee !important; color:#18764d !important; font-weight:650 !important;
+}:root[data-theme="light"] #glass-sidebar .glass-nav-link.is-active::before, :root[data-theme="light"] #glass-sidebar .glass-nav-sublink.is-active::before { background:#249b68 !important; }:root[data-theme="light"] #glass-header .glass-search {
+  max-width:560px !important; height:36px !important; border-radius:7px !important;
+  background:#f5f7f9 !important; border:1px solid #e1e6eb !important;
+}:root[data-theme="light"] #glass-header .glass-search:focus-within { border-color:#249b68 !important; box-shadow:0 0 0 2px rgba(36,155,104,.12) !important; }:root[data-theme="light"] #glass-header .glass-icon-button, :root[data-theme="light"] #glass-header .glass-net {
+  width:36px !important; height:36px !important; border-radius:7px !important;
+  background:transparent !important; border-color:transparent !important; color:#667482 !important;
+}:root[data-theme="light"] #glass-header .glass-icon-button:hover, :root[data-theme="light"] #glass-header .glass-net:hover { background:#f1f4f6 !important; color:#208557 !important; }:root[data-theme="light"] #glass-header .glass-job-action {
+  min-height:34px !important; padding:0 12px !important; border-radius:6px !important;
+  background:#249b68 !important; color:#fff !important; font-size:12px !important;
+}:root[data-theme="light"] #glass-header .glass-avatar { background:#e7f5ee !important; color:#208557 !important; border-radius:50% !important; }:root[data-theme="light"] body.dashboard-page.glass-app-shell .app-shell { min-height:100vh !important; }:root[data-theme="light"] body.dashboard-page.glass-app-shell .app-shell > .main, :root[data-theme="light"] body.dashboard-page.glass-app-shell .main {
+  margin-left:248px !important; width:calc(100% - 248px) !important;
+  max-width:none !important; min-height:calc(100vh - 60px) !important;
+  padding:82px 30px 36px !important; background:transparent !important;
+}:root[data-theme="light"] body.dashboard-page.glass-app-shell.glass-sidebar-collapsed .app-shell > .main, :root[data-theme="light"] body.dashboard-page.glass-app-shell.glass-sidebar-collapsed .main {
+  margin-left:68px !important; width:calc(100% - 68px) !important;
+}:root[data-theme="light"] body.dashboard-page.glass-app-shell .main > .page-section, :root[data-theme="light"] body.dashboard-page.glass-app-shell .main > section.page-section {
+  max-width:1500px; margin:0 auto 18px !important; padding:20px 22px !important;
+  border:1px solid #e6eaf0 !important; border-radius:9px !important;
+  background:#fff !important; box-shadow:0 1px 3px rgba(30,45,60,.04) !important;
+}:root[data-theme="light"] body.dashboard-page.glass-app-shell .main .dash-content {
+  max-width:1500px !important; margin:0 auto !important; padding:0 !important;
+  background:transparent !important; gap:18px !important;
+}:root[data-theme="light"] body.dashboard-page.glass-app-shell .main .panel, :root[data-theme="light"] body.dashboard-page.glass-app-shell .main .stat-card, :root[data-theme="light"] body.dashboard-page.glass-app-shell .main .objective-card, :root[data-theme="light"] body.dashboard-page.glass-app-shell .main .module-card, :root[data-theme="light"] body.dashboard-page.glass-app-shell .main .settings-card, :root[data-theme="light"] body.dashboard-page.glass-app-shell .main .settings-section {
+  background:#fff !important; color:#263442 !important; border:1px solid #e5e9ee !important;
+  border-radius:8px !important; box-shadow:0 1px 3px rgba(30,45,60,.045) !important;
+}:root[data-theme="light"] body.dashboard-page.glass-app-shell .main :is(h1,h2,h3,h4,.page-title) { color:#263442; letter-spacing:-.025em; }:root[data-theme="light"] body.dashboard-page.glass-app-shell .main :is(p,.section-note,.muted,.help-text) { color:#6b7785; }:root[data-theme="light"] body.dashboard-page.glass-app-shell .main :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  background:#fff !important; color:#263442 !important; border:1px solid #d9e0e7 !important;
+  border-radius:6px !important; box-shadow:none !important;
+}:root[data-theme="light"] body.dashboard-page.glass-app-shell .main :is(input,select,textarea):focus {
+  border-color:#249b68 !important; box-shadow:0 0 0 2px rgba(36,155,104,.12) !important;
+}:root[data-theme="light"] body.dashboard-page.glass-app-shell .main .btn, :root[data-theme="light"] body.dashboard-page.glass-app-shell .main button:not(.glass-icon-button) {
+  border-radius:6px;
+}:root[data-theme="light"] body.dashboard-page.glass-app-shell .main :is(.btn--primary,.btn-primary,.button-primary,button[type=submit]) {
+  background:#249b68 !important; border-color:#249b68 !important; color:#fff !important;
+  box-shadow:none !important;
+}:root[data-theme="light"] body.dashboard-page.glass-app-shell .main table { background:#fff !important; color:#263442 !important; }:root[data-theme="light"] body.dashboard-page.glass-app-shell .main th {
+  background:#f7f8fa !important; color:#657281 !important; border-color:#e7ebef !important;
+  font-size:11px !important; letter-spacing:.035em !important;
+}:root[data-theme="light"] body.dashboard-page.glass-app-shell .main td { color:#354352 !important; border-color:#edf0f3 !important; }:root[data-theme="light"] body.dashboard-page.glass-app-shell .main tr:hover { background:#f8faf9 !important; }:root[data-theme="light"] body.dashboard-page.glass-app-shell .main .section-kicker { color:#249b68 !important; }:root[data-theme="light"] body.dashboard-page.glass-app-shell .main .section-heading-icon { color:#249b68 !important; }:root[data-theme="light"] body.dashboard-page.module-home .hero { display:none !important; }:root[data-theme="light"] body.dashboard-page.module-home .analytics-home-content { padding-top:0 !important; }
+@media(max-width:900px) {:root[data-theme="light"] #glass-sidebar { width:min(280px,86vw) !important; }:root[data-theme="light"] #glass-header, :root[data-theme="light"] body.glass-sidebar-collapsed #glass-header { left:0 !important; padding:0 12px !important; }:root[data-theme="light"] body.dashboard-page.glass-app-shell .app-shell > .main, :root[data-theme="light"] body.dashboard-page.glass-app-shell .main, :root[data-theme="light"] body.dashboard-page.glass-app-shell.glass-sidebar-collapsed .app-shell > .main, :root[data-theme="light"] body.dashboard-page.glass-app-shell.glass-sidebar-collapsed .main {
+    margin-left:0 !important; width:100% !important; padding:78px 12px 24px !important;
+  }:root[data-theme="light"] body.dashboard-page.glass-app-shell .main > .page-section { padding:14px !important; }:root[data-theme="light"] #glass-header .glass-search { max-width:none !important; }:root[data-theme="light"] #glass-header .glass-job-action span { display:none !important; }
+}
+@media(prefers-reduced-motion:reduce) {:root[data-theme="light"] body.dashboard-page.glass-app-shell *, :root[data-theme="light"] #glass-app-chrome * { transition:none !important; animation:none !important; }
+}
+
+/* Small-screen fixes for dense checkout and customer directory layouts. */
+@media (max-width: 520px) {
+  :root[data-theme="light"] #quick-sale-form .pos-layout,
+  :root[data-theme="light"] #quick-sale-form .pos-checkout,
+  :root[data-theme="light"] #quick-sale-form .pos-payment-panel,
+  :root[data-theme="light"] #quick-sale-form .pos-fields.form-grid,
+  :root[data-theme="light"] #quick-sale-form .pos-fields .field {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  :root[data-theme="light"] #quick-sale-form .pos-fields.form-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  :root[data-theme="light"] #quick-sale-form .pos-fields :is(label, input, select) {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  :root[data-theme="light"] #quick-sale-form .pos-payment-panel h3 {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 1100px) {
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory,
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory table {
+    table-layout: fixed;
+    overflow: hidden;
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory tbody tr {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory td {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+
+/* Keep data-heavy tables and checkout controls inside narrow viewports. */
+@media (max-width: 800px) {
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory table {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    table-layout: fixed;
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory :is(th, td) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+@media (max-width: 520px) {
+  :root[data-theme="light"] #quick-sale-form .pos-payment-panel {
+    overflow-x: clip !important;
+  }
+}
+
+
+@media (max-width: 760px) {
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory tbody {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory tbody tr:not(:has(td[colspan])) {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory td {
+    grid-template-columns: minmax(70px, .6fr) minmax(0, 1fr);
+  }
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory td :is(span, strong, a, button) {
+    max-width: 100%;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+
+@media (max-width: 1100px) {
+  :root[data-theme="light"] body.dashboard-page.module-customers .main .customer-directory table {
+    width: calc(100% - 12px) !important;
+    margin-inline: auto;
+  }
+}

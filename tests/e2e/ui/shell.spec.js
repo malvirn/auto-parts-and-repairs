@@ -91,7 +91,7 @@ test.describe("Shared sidebar", () => {
     const active = page.locator('#glass-sidebar [aria-current="page"]');
     await expect(active).toHaveCount(1);
     await expect(active).toHaveText(/Job Cards/);
-    await expect(page.getByRole("button", { name: "Jobs" })).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("button", { name: "Workshop" })).toHaveAttribute("aria-expanded", "true");
   });
 
   test("collapses to an icon rail with accessible names and tooltips, and remembers it", async ({ page }) => {
@@ -122,7 +122,7 @@ test.describe("Shared sidebar", () => {
   test("scrolls on its own when the navigation is taller than the screen", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 600 });
     await openPage(page, "pages/settings.html");
-    await page.getByRole("button", { name: "More" }).click();
+    await page.getByRole("button", { name: "Finance & Admin" }).click();
     const nav = await page.evaluate(() => {
       const n = document.querySelector(".glass-sidebar-nav");
       return { overflowY: getComputedStyle(n).overflowY, scrollable: n.scrollHeight > n.clientHeight };
@@ -163,7 +163,7 @@ test.describe("Mobile navigation drawer", () => {
     await page.locator(".glass-sidebar-backdrop").click({ position: { x: 370, y: 400 } });
     await expect(page.locator("#glass-sidebar")).toBeHidden();
     await page.locator("#glass-header .glass-menu-toggle").click();
-    await page.getByRole("button", { name: "Jobs" }).click();
+    await page.getByRole("button", { name: "Workshop" }).click();
     await Promise.all([page.waitForURL(/repairs/), page.getByRole("link", { name: "Job Cards" }).click()]);
     await page.locator("#glass-header").waitFor();
     await expect(page.locator("body")).not.toHaveClass(/glass-drawer-open/);

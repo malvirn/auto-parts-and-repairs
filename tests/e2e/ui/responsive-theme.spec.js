@@ -56,7 +56,7 @@ test.describe("Responsive layout", () => {
 });
 
 test.describe("Theme consistency", () => {
-  test("dark theme uses the Centric palette and one primary button style", async ({ page }) => {
+  test("light theme uses the Car Management System palette and one primary button style", async ({ page }) => {
     await openPage(page, "pages/suppliers.html");
     const tokens = await page.evaluate(() => {
       const cs = getComputedStyle(document.body);
@@ -68,8 +68,8 @@ test.describe("Theme consistency", () => {
         primaryBg: primary && getComputedStyle(primary).backgroundColor,
       };
     });
-    expect(tokens).toMatchObject({ background: "#0A0A0A", surface: "#141414", elevated: "#1C1C1C", accent: "#5FE0A0", text: "#F5F5F5", muted: "#A3A3A3" });
-    expect(tokens.primaryBg).toBe("rgb(95, 224, 160)");
+    expect(tokens).toMatchObject({ background: "#f5f7f9", surface: "#ffffff", elevated: "#f7f8fa", accent: "#249b68", text: "#202a35", muted: "#6b7785" });
+    expect(tokens.primaryBg).toBe("rgb(36, 155, 104)");
   });
 
   test("buttons and fields share heights and radius across modules", async ({ page }) => {
@@ -93,8 +93,8 @@ test.describe("Theme consistency", () => {
       seen.shortButtons.push(...r.shortButtons.map(t => url + ": " + t));
       seen.shortFields.push(...r.shortFields.map(t => url + ": " + t));
     }
-    expect([...seen.buttonRadius]).toEqual(["10px"]);
-    expect([...seen.fieldRadius]).toEqual(["10px"]);
+    expect([...seen.buttonRadius]).toEqual(["6px"]);
+    expect([...seen.fieldRadius]).toEqual(["6px"]);
     expect(seen.shortButtons).toEqual([]);
     expect(seen.shortFields).toEqual([]);
   });
@@ -107,17 +107,17 @@ test.describe("Theme consistency", () => {
     const outline = await page.evaluate(() => { const s = getComputedStyle(document.activeElement); return { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor }; });
     expect(outline.style).toBe("solid");
     expect(outline.width).toBe("2px");
-    expect(outline.color).toBe("rgb(95, 224, 160)");
+    expect(outline.color).toBe("rgb(36, 155, 104)");
   });
 
   for (const scheme of ["light", "dark"]) {
     test.describe(`device prefers ${scheme}`, () => {
       test.use({ colorScheme: scheme });
-      test("the system theme is the default and follows the device", async ({ page, context }) => {
+      test("light theme is the default regardless of device preference", async ({ page, context }) => {
         // Runs after the fixture's own init script, so no saved choice exists.
         await context.addInitScript(() => localStorage.removeItem("apr-theme"));
         await openPage(page, "pages/customers.html");
-        expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(scheme);
+        expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe("light");
       });
     });
   }
