@@ -1,7 +1,7 @@
 {
-  "name": "Auto Parts & Repairs",
-  "short_name": "Auto Parts",
-  "description": "Job cards, customers, shop, quotations and accounting for Auto Parts & Repairs",
+  "name": "Car Management System & Repairs",
+  "short_name": "Car Management System",
+  "description": "Job cards, customers, shop, quotations and accounting for Car Management System & Repairs",
   "id": "/",
   "start_url": "/",
   "scope": "/",
