@@ -97,20 +97,20 @@ function pageContext() {
 
 function buildSidebar(current) {
   return '<aside class="glass-sidebar" id="glass-sidebar" aria-label="Main navigation">' +
-    '<div class="glass-sidebar-brand"><span class="glass-brand-mark" aria-hidden="true">C</span><span class="glass-brand-name">Centric Auto</span>' +
+    '<div class="glass-sidebar-brand"><span class="glass-brand-mark" aria-hidden="true">CM</span><span class="glass-brand-name">Car Management System</span>' +
     '<button class="glass-icon-button glass-sidebar-close" type="button" aria-label="Close navigation">' + icon("x") + '</button></div>' +
     '<nav class="glass-sidebar-nav" aria-label="Modules">' + navGroups(current) + '</nav></aside>';
 }
 
 function buildHeader() {
-  const accountName = document.body.dataset.accountName || "Centric Auto User";
+  const accountName = document.body.dataset.accountName || "Car Management System";
   const accountRole = (role() || "staff").replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
   return '<header class="glass-header" id="glass-header">' +
     '<div class="glass-header-start">' +
     '<button class="glass-icon-button glass-menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="glass-sidebar" aria-expanded="true">' + icon("panel-left") + '</button>' +
-    '<a class="glass-header-brand" href="' + esc(hrefFor("index.html")) + '" aria-label="Centric Auto home"><span class="glass-brand-mark" aria-hidden="true">C</span><strong>Centric Auto</strong></a>' +
+    '<a class="glass-header-brand" href="' + esc(hrefFor("index.html")) + '" aria-label="Car Management System home"><span class="glass-brand-mark" aria-hidden="true">CM</span><strong>Car Management System</strong></a>' +
     '<div class="glass-page-context" aria-live="polite"></div></div>' +
-    '<div class="glass-search hs" id="hs" role="search"><i data-lucide="search" aria-hidden="true"></i><input id="hs-input" type="search" placeholder="Search jobs, customers, parts..." autocomplete="off" aria-label="Search the system"><kbd aria-hidden="true">/</kbd>' +
+    '<div class="glass-search hs" id="hs" role="search"><i data-lucide="search" aria-hidden="true"></i><input id="hs-input" type="search" placeholder="Search customers, vehicles, job cards, parts..." autocomplete="off" aria-label="Search the system"><kbd aria-hidden="true">/</kbd>' +
     '<div class="hs-panel" id="hs-panel" hidden><div class="hs-chips" id="hs-chips" role="group" aria-label="Search categories"></div><div id="hs-results" aria-live="polite"></div></div></div>' +
     '<div class="glass-header-actions"><a class="glass-job-action" href="' + esc(hrefFor("pages/repairs.html")) + '?new=1">' + icon("plus") + '<span>Job Card</span></a>' +
     '<a class="glass-icon-button glass-shop-action" href="' + esc(hrefFor("pages/shop.html")) + '" aria-label="Open shop" title="Shop">' + icon("shopping-cart") + '</a>' +
@@ -460,7 +460,7 @@ export function initializeGlassAppShell() {
   supabase.auth.getUser().then(({ data }) => {
     const user = data?.user;
     if (!user) return;
-    const name = document.body.dataset.accountName || user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Centric Auto User";
+    const name = document.body.dataset.accountName || user.user_metadata?.full_name || user.user_metadata?.name || user.email || "Car Management System";
     paintAccount(root, name, document.body.dataset.accountEmail || user.email, user.user_metadata?.avatar_url || user.user_metadata?.picture);
     cacheShell(root, sig);
   }).catch(error => console.warn("Profile details unavailable:", error));
