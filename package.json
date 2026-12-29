@@ -10,5 +10,6 @@
     "test:e2e": "playwright test",
     "build:pages": "node scripts/build-pages.mjs",
     "test:ui": "playwright test -c playwright.ui.config.js"
-  }
+  },
+  "type": "module"
 }
