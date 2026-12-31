@@ -64,6 +64,7 @@ let currentEditId = null;
 let currentRestockPart = null;
 let currentAdjustmentPart = null;
 let stockAdjustmentInProgress = false;
+let stockAdjustmentsAvailable = false;
 let restockSubmissionInProgress = false;
 let partSubmissionInProgress = false;
 let completedPurchase = null;
@@ -267,7 +268,7 @@ function renderPartsTable(data) {
         <td data-label="Margin" class="num"><span class="margin-badge">+$${margin.toFixed(2)}<small> ${marginPct}%</small></span></td>
         <td data-label="Stock" class="num ${stockClass}"><span class="stock-qty">${p.quantity_in_stock}</span>${alertLevel > 0 ? ` <small> / alert at ${Number.isInteger(alertLevel) ? alertLevel : alertLevel.toFixed(1)}</small>` : ""}${stockBadge}</td>
         <td data-label="Suppliers">${supplierChips}</td>
-        <td class="actions"><div class="part-row-actions"><button class="btn restock-part-btn" type="button" aria-label="Restock ${escapeHtml(p.name)}" title="Restock part"><i data-lucide="package-plus"></i><span class="part-action-label">Restock</span></button><button class="btn adjust-stock-btn" type="button" aria-label="Adjust stock for ${escapeHtml(p.name)}" title="Adjust stock"><i data-lucide="sliders-horizontal"></i></button><button class="btn edit-part-btn" type="button" aria-label="Edit ${escapeHtml(p.name)}" title="Edit part"><i data-lucide="pencil"></i></button><button class="btn part-delete-btn" type="button" aria-label="Delete ${escapeHtml(p.name)}" title="Delete part"><i data-lucide="trash-2"></i><span class="part-action-label">Delete</span></button></div></td>
+        <td class="actions"><div class="part-row-actions"><button class="btn restock-part-btn" type="button" aria-label="Restock ${escapeHtml(p.name)}" title="Restock part"><i data-lucide="package-plus"></i><span class="part-action-label">Restock</span></button>${stockAdjustmentsAvailable ? '<button class="btn adjust-stock-btn" type="button" aria-label="Adjust stock for ${escapeHtml(p.name)}" title="Adjust stock"><i data-lucide="sliders-horizontal"></i></button>' : ""}<button class="btn edit-part-btn" type="button" aria-label="Edit ${escapeHtml(p.name)}" title="Edit part"><i data-lucide="pencil"></i></button><button class="btn part-delete-btn" type="button" aria-label="Delete ${escapeHtml(p.name)}" title="Delete part"><i data-lucide="trash-2"></i><span class="part-action-label">Delete</span></button></div></td>
       </tr>
     `;
   }).join("");
@@ -666,6 +667,14 @@ restockSaveBtn?.addEventListener("click", async () => {
     restockSaveBtn.disabled = false;
   }
 });
+
+async function checkStockAdjustmentAvailability() {
+  const { error } = await supabase.from("stock_adjustments").select("id").limit(0);
+  stockAdjustmentsAvailable = !error;
+  if (error && !["PGRST205", "42P01"].includes(error.code)) {
+    console.warn("Audited stock adjustments are not available to this account:", error.message);
+  }
+}
 
 // ---- Audited stock adjustments ----
 function openStockAdjustment(part) {
@@ -1230,6 +1239,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadBusinessTaxProfile();
   await loadMarkupRate();
   await loadSuppliersIntoSelect();
+  await checkStockAdjustmentAvailability();
   await loadParts();
   loadRestocks();
   renderTopSellers();
