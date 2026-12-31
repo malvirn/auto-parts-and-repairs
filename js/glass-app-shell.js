@@ -110,8 +110,6 @@ function buildHeader() {
     '<a class="glass-icon-button glass-shop-action" href="' + esc(hrefFor("pages/shop.html")) + '" aria-label="Open shop" title="Shop">' + icon("shopping-cart") + '</a>' +
     
     '<div class="glass-notification-slot" id="glass-network-slot"><button class="glass-net" id="glass-net" type="button" data-level="" aria-label="Network strength" title="Checking connection…"><span class="glass-net-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div>' +
-    '<button class="glass-icon-button glass-notif-button" type="button" data-open-notifications aria-label="Notifications" aria-controls="global-notif-panel" aria-expanded="false" title="Notifications">' +
-    icon("bell") + '<span class="glass-count-badge" data-attn-total hidden></span></button>' +
     '<div class="glass-profile-wrap"><button class="glass-profile" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="glass-profile-menu" aria-label="Account menu">' +
     '<span class="glass-avatar" aria-hidden="true">' + esc(initials(accountName)) + '</span>' + icon("chevron-down") + '</button>' +
     '<div class="glass-menu glass-profile-menu" id="glass-profile-menu" role="menu" aria-label="Account" hidden>' +
