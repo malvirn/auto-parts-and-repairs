@@ -58,30 +58,24 @@ function visibleNav() {
   return NAV.map(group => ({ ...group, items: group.items.filter(item => !item.roles || item.roles.includes(role())) }))
     .filter(group => group.items.length);
 }
+const NAV_ICONS = {
+  index:"layout-dashboard", customers:"users", repairs:"wrench", checklist:"clipboard-check",
+  quotations:"file-text", receipts:"receipt", shop:"shopping-cart", suppliers:"truck",
+  "landed-cost":"package-check", technicians:"users-round", commissions:"badge-dollar-sign",
+  cashbook:"landmark", payables:"wallet", ledger:"book-open", accounting:"calculator",
+  "fixed-assets":"building-2", "financial-statements":"chart-no-axes-combined",
+  analytics:"chart-pie", "centric-intelligence":"brain-circuit", settings:"settings"
+};
 function navGroups(current) {
-  const visible = visibleNav();
-  const saved = savedGroups();
-  const flat = visible.filter(group => !group.icon).map(group =>
-    '<section class="glass-nav-group" aria-label="' + esc(group.title) + '">' +
-    (group.items.length === 1 && group.items[0].label === group.title ? "" : '<div class="glass-nav-heading">' + esc(group.title) + '</div>') +
-    group.items.map(item => '<a class="glass-nav-link' + (item.page === current ? ' is-active' : '') + '" href="' + esc(hrefFor(item.href)) + '"' +
-      (item.page === current ? ' aria-current="page"' : '') + ' data-tip="' + esc(item.label) + '">' +
-      icon(item.icon) + label(item.label) + '</a>').join("") +
-    '</section>').join("");
-  const folders = visible.filter(group => group.icon).map(group => {
-    const hasActive = group.items.some(item => item.page === current);
-    const open = hasActive || (saved[group.title] !== undefined && !!saved[group.title]);
-    const id = "glass-sub-" + slug(group.title);
-    return '<div class="glass-nav-folder' + (open ? ' is-open' : '') + '" data-group="' + esc(group.title) + '"' + (hasActive ? ' data-has-active' : '') + '>' +
-      '<button class="glass-nav-folder-btn" type="button" aria-expanded="' + open + '" aria-controls="' + id + '" data-tip="' + esc(group.title) + '">' +
-      icon(group.icon) + label(group.title) + '<i class="glass-nav-chevron" data-lucide="chevron-down" aria-hidden="true"></i></button>' +
-      '<div class="glass-nav-sub" id="' + id + '" role="group" aria-label="' + esc(group.title) + '"><div class="glass-nav-sub-inner">' +
-      group.items.map(item => '<a class="glass-nav-sublink' + (item.page === current ? ' is-active' : '') + '" href="' + esc(hrefFor(item.href)) + '"' +
-        (item.page === current ? ' aria-current="page"' : '') + ' style="--dot:' + esc(item.color || "#8A96A3") + '">' +
-        '<span class="glass-dot" aria-hidden="true"></span>' + label(item.label) + '</a>').join("") +
-      '</div></div></div>';
-  }).join("");
-  return flat + (folders ? '<section class="glass-nav-group" aria-label="Workspace"><div class="glass-nav-heading">Workspace</div>' + folders + '</section>' : "");
+  const links = visibleNav().flatMap(group => group.items);
+  return '<section class="glass-nav-group" aria-label="Centric modules">' +
+    links.map(item => {
+      const itemIcon = item.icon || NAV_ICONS[item.page] || "circle";
+      const title = item.label;
+      return '<a class="glass-nav-link' + (item.page === current ? ' is-active' : '') + '" href="' + esc(hrefFor(item.href)) + '"' +
+        (item.page === current ? ' aria-current="page"' : '') + ' data-tip="' + esc(title) + '" title="' + esc(title) + '" aria-label="' + esc(title) + '">' +
+        icon(itemIcon) + label(title) + '</a>';
+    }).join("") + '</section>';
 }
 
 // Where the current page sits in the navigation, for the header's page context.
@@ -114,7 +108,7 @@ function buildHeader() {
     '<div class="hs-panel" id="hs-panel" hidden><div class="hs-chips" id="hs-chips" role="group" aria-label="Search categories"></div><div id="hs-results" aria-live="polite"></div></div></div>' +
     '<div class="glass-header-actions"><a class="glass-job-action" href="' + esc(hrefFor("pages/repairs.html")) + '?new=1">' + icon("plus") + '<span>Job Card</span></a>' +
     '<a class="glass-icon-button glass-shop-action" href="' + esc(hrefFor("pages/shop.html")) + '" aria-label="Open shop" title="Shop">' + icon("shopping-cart") + '</a>' +
-    '<button class="glass-icon-button theme-toggle" type="button" aria-label="Switch theme" title="Switch theme"></button>' +
+    
     '<div class="glass-notification-slot" id="glass-network-slot"><button class="glass-net" id="glass-net" type="button" data-level="" aria-label="Network strength" title="Checking connection…"><span class="glass-net-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button></div>' +
     '<button class="glass-icon-button glass-notif-button" type="button" data-open-notifications aria-label="Notifications" aria-controls="global-notif-panel" aria-expanded="false" title="Notifications">' +
     icon("bell") + '<span class="glass-count-badge" data-attn-total hidden></span></button>' +
@@ -123,11 +117,27 @@ function buildHeader() {
     '<div class="glass-menu glass-profile-menu" id="glass-profile-menu" role="menu" aria-label="Account" hidden>' +
     '<div class="glass-menu-account" role="none"><strong data-account-name>' + esc(accountName) + '</strong><small data-account-email></small><span class="glass-role">' + esc(accountRole) + '</span></div>' +
     '<a role="menuitem" href="' + esc(hrefFor("pages/settings.html")) + '">' + icon("settings") + 'Settings</a>' +
-    '<button role="menuitem" type="button" class="glass-menu-theme" data-glass-theme>' + icon("sun-moon") + 'Switch theme</button>' +
+    
     '<button role="menuitem" type="button" data-glass-signout>' + icon("log-out") + 'Sign out</button></div></div>' +
     '</div></header>';
 }
 
+
+function buildFloatingDock() {
+  return '<nav class="centric-floating-dock" aria-label="Quick actions">' +
+    '<a class="centric-dock-button" href="' + esc(hrefFor("index.html")) + '" aria-label="Home" title="Home">' + icon("house") + '</a>' +
+    '<button class="centric-dock-button" type="button" data-contact-open aria-label="Contact" title="Contact">' + icon("contact") + '</button>' +
+    '<button class="centric-dock-button" type="button" data-open-notifications aria-label="Notifications" title="Notifications"><span class="centric-dock-badge" data-attn-total hidden></span>' + icon("bell") + '</button>' +
+    '<button class="centric-dock-button theme-toggle" type="button" aria-label="Switch theme" title="Switch theme"></button>' +
+    '<button class="centric-dock-button" type="button" data-dock-search aria-label="Search" title="Search">' + icon("search") + '</button>' +
+    '</nav>' +
+    '<dialog class="centric-contact-dialog" id="centric-contact-dialog" aria-labelledby="centric-contact-title">' +
+    '<div class="centric-contact-card"><button type="button" class="centric-contact-close" data-contact-close aria-label="Close contact details">' + icon("x") + '</button>' +
+    '<span class="centric-contact-mark" aria-hidden="true">CM</span><p class="centric-contact-kicker">CENTRIC AUTO MOBILE</p>' +
+    '<h2 id="centric-contact-title">Contact &amp; about</h2><p>Auto Parts &amp; Repairs</p>' +
+    '<a href="tel:+263716905081">' + icon("phone") + '+263 71 690 5081</a>' +
+    '<p class="centric-contact-note">Workshop management, vehicle repairs and auto-parts sales.</p></div></dialog>';
+}
 
 /* ---- Keep the header and sidebar from reloading between pages ----
    The finished shell is saved for this tab. The next page puts that copy back before the first paint
@@ -401,10 +411,10 @@ function bindShell(root) {
     try { localStorage.setItem("apr-theme", next); } catch (_) {}
     window.dispatchEvent(new CustomEvent("apr:theme-changed", { detail: { mode: next } }));
   };
-  header.querySelector(".theme-toggle").addEventListener("click", switchTheme);
-  header.querySelector("[data-glass-theme]")?.addEventListener("click", () => { switchTheme(); setProfileOpen(false); profile.focus(); });
+  root.querySelector(".centric-floating-dock .theme-toggle").addEventListener("click", switchTheme);
+  
 
-  // The notification module owns the data; the header button opens its panel below itself.
+  root.querySelector("[data-dock-search]")?.addEventListener("click", () => { const input = header.querySelector("#hs-input"); input?.focus(); input?.scrollIntoView({ block: "nearest", behavior: "smooth" }); });\n  const contactDialog = root.querySelector("#centric-contact-dialog");\n  root.querySelector("[data-contact-open]")?.addEventListener("click", () => contactDialog?.showModal());\n  root.querySelector("[data-contact-close]")?.addEventListener("click", () => contactDialog?.close());\n  contactDialog?.addEventListener("click", event => { if (event.target === contactDialog) contactDialog.close(); });\n\n  // The notification module owns the data; the floating dock button opens its panel.
   root.querySelector("[data-open-notifications]")?.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
@@ -447,7 +457,7 @@ export function initializeGlassAppShell() {
   } else {
     root = document.createElement("div");
     root.id = "glass-app-chrome";
-    root.innerHTML = buildHeader() + buildSidebar(current) +
+    root.innerHTML = buildHeader() + buildSidebar(current) + buildFloatingDock() +
       '<button class="glass-sidebar-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>';
     if (existing) existing.replaceWith(root); else document.body.prepend(root);
   }
