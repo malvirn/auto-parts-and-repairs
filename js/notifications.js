@@ -129,7 +129,18 @@ function injectBellUI() {
     if (panelAnchor && panelAnchor.isConnected) panelAnchor.setAttribute("aria-expanded", String(Boolean(open)));
     if (!open) return;
     panel.style.zIndex = "";
+    panel.style.bottom = "auto";
     const panelWidth = Math.min(340, Math.max(240, window.innerWidth - 24));
+    if (panelAnchor && panelAnchor.isConnected && panelAnchor.closest(".centric-floating-dock")) {
+      const rect = panelAnchor.getBoundingClientRect();
+      const left = Math.max(12, Math.min(window.innerWidth - panelWidth - 12, rect.left + rect.width / 2 - panelWidth / 2));
+      panel.style.top = "auto";
+      panel.style.bottom = `${Math.max(12, window.innerHeight - rect.top + 10)}px`;
+      panel.style.left = `${Math.round(left)}px`;
+      panel.style.right = "auto";
+      panel.style.maxHeight = `${Math.max(200, rect.top - 24)}px`;
+      return;
+    }
     if (panelAnchor && panelAnchor.isConnected && panelAnchor.closest("#glass-header")) {
       // Opened from the header: drop down under the button, right edges aligned, kept on screen.
       const rect = panelAnchor.getBoundingClientRect();
