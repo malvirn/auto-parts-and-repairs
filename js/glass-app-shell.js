@@ -443,12 +443,12 @@ function paintAccount(root, name, email, image) {
 export function initializeGlassAppShell() {
   if (!document.body?.classList.contains("dashboard-page")) return;
   const existing = document.getElementById("glass-app-chrome");
-  if (existing && !existing.dataset.cached && document.getElementById("glass-sidebar") && document.getElementById("glass-header")) return;
+  if (existing && !existing.dataset.cached && document.getElementById("glass-sidebar") && document.getElementById("glass-header") && existing.querySelector(".centric-floating-dock") && existing.querySelector("#centric-contact-dialog")) return;
   document.body.classList.add("glass-app-shell");
   if (!document.querySelector("link[data-centric-floating-shell]")) {
     const style = document.createElement("link");
     style.rel = "stylesheet";
-    style.href = new URL("../css/centric-floating-shell.css?v=20261231b", import.meta.url).href;
+    style.href = new URL("../css/centric-floating-shell.css?v=20261231c", import.meta.url).href;
     style.dataset.centricFloatingShell = "true";
     document.head.append(style);
   }
