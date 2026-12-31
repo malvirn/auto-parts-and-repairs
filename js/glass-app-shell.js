@@ -447,6 +447,13 @@ export function initializeGlassAppShell() {
   const existing = document.getElementById("glass-app-chrome");
   if (existing && !existing.dataset.cached && document.getElementById("glass-sidebar") && document.getElementById("glass-header")) return;
   document.body.classList.add("glass-app-shell");
+  if (!document.querySelector("link[data-centric-floating-shell]")) {
+    const style = document.createElement("link");
+    style.rel = "stylesheet";
+    style.href = new URL("../css/centric-floating-shell.css?v=20261231", import.meta.url).href;
+    style.dataset.centricFloatingShell = "true";
+    document.head.append(style);
+  }
   const current = page();
   const sig = canon(buildHeader() + navGroups(current));
   let root = existing;
