@@ -82,24 +82,31 @@ function injectBellUI() {
   `;
   document.head.appendChild(style);
 
-  const bell = document.createElement("button");
+  const dockBell = document.querySelector(".centric-floating-dock [data-open-notifications]");
+  const bell = dockBell || document.createElement("button");
   bell.id = "global-notif-bell";
   bell.type = "button";
   bell.setAttribute("aria-label", "Notifications");
   bell.setAttribute("aria-controls", "global-notif-panel");
   bell.setAttribute("aria-expanded", "false");
-  bell.innerHTML = `<i data-lucide="bell"></i><span id="global-notif-badge"></span>`;
-  const dashboardTopbar = document.querySelector("body.dashboard-workshop .dashboard-topbar");
-  const topbarActions = dashboardTopbar?.querySelector(".dashboard-topbar-actions");
-  const headerActions = document.querySelector("body.dashboard-page:not(.dashboard-workshop) .hdr-header-actions")
-    || document.querySelector("body.dashboard-page:not(.dashboard-workshop) .hdr-menu-wrap");
-  const dashboardActions = topbarActions || headerActions;
-  if (topbarActions) topbarActions.append(bell);
-  else if (headerActions?.classList.contains("hdr-header-actions")) {
-    headerActions.insertBefore(bell, headerActions.querySelector(".hdr-menu-wrap"));
-  } else if (headerActions) headerActions.insertBefore(bell, headerActions.querySelector("#hdr-menu-btn"));
-  else if (dashboardTopbar) dashboardTopbar.append(bell);
-  else document.body.appendChild(bell);
+  if (!dockBell) {
+    bell.innerHTML = `<i data-lucide="bell"></i><span id="global-notif-badge"></span>`;
+    const dashboardTopbar = document.querySelector("body.dashboard-workshop .dashboard-topbar");
+    const topbarActions = dashboardTopbar?.querySelector(".dashboard-topbar-actions");
+    const headerActions = document.querySelector("body.dashboard-page:not(.dashboard-workshop) .hdr-header-actions")
+      || document.querySelector("body.dashboard-page:not(.dashboard-workshop) .hdr-menu-wrap");
+    if (topbarActions) topbarActions.append(bell);
+    else if (headerActions?.classList.contains("hdr-header-actions")) {
+      headerActions.insertBefore(bell, headerActions.querySelector(".hdr-menu-wrap"));
+    } else if (headerActions) headerActions.insertBefore(bell, headerActions.querySelector("#hdr-menu-btn"));
+    else if (dashboardTopbar) dashboardTopbar.append(bell);
+    else document.body.appendChild(bell);
+  } else if (!bell.querySelector("#global-notif-badge")) {
+    const badge = document.createElement("span");
+    badge.id = "global-notif-badge";
+    badge.className = "centric-dock-badge";
+    bell.append(badge);
+  }
 
   const panel = document.createElement("div");
   panel.id = "global-notif-panel";
@@ -173,7 +180,7 @@ function injectBellUI() {
   // Keep the live bell attached and move it into the active header when available.
   const keepBellMounted = () => {
     if (!bell.isConnected) {
-      const slot = document.querySelector("#glass-notification-slot, .dashboard-topbar-actions, .hdr-header-actions");
+      const slot = document.querySelector(".centric-floating-dock, #glass-notification-slot, .dashboard-topbar-actions, .hdr-header-actions");
       (slot || document.body).append(bell);
     }
     if (!panel.isConnected) document.body.append(panel);
