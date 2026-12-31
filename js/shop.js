@@ -20,8 +20,17 @@ const editName = document.getElementById("edit-part-name");
 const editPartNumber = document.getElementById("edit-part-number");
 const editDescription = document.getElementById("edit-part-description");
 const editCategory = document.getElementById("edit-part-category");
-const editQty = document.getElementById("edit-part-qty");
+
 const editMinimumStock = document.getElementById("edit-part-minimum-stock");
+const stockAdjustmentModal = document.getElementById("stock-adjustment-modal");
+const stockAdjustmentPartName = document.getElementById("stock-adjustment-part-name");
+const stockAdjustmentCurrent = document.getElementById("stock-adjustment-current");
+const stockAdjustmentDelta = document.getElementById("stock-adjustment-delta");
+const stockAdjustmentReason = document.getElementById("stock-adjustment-reason");
+const stockAdjustmentReference = document.getElementById("stock-adjustment-reference");
+const stockAdjustmentMessage = document.getElementById("stock-adjustment-message");
+const stockAdjustmentSave = document.getElementById("stock-adjustment-save");
+const stockAdjustmentCancel = document.getElementById("stock-adjustment-cancel");
 const editCost = document.getElementById("edit-part-cost");
 const editPrice = document.getElementById("edit-part-price");
 const editVatRate = document.getElementById("edit-part-vat-rate");
@@ -53,6 +62,8 @@ const salesValueEl = document.getElementById("shop-sales-value");
 
 let currentEditId = null;
 let currentRestockPart = null;
+let currentAdjustmentPart = null;
+let stockAdjustmentInProgress = false;
 let restockSubmissionInProgress = false;
 let partSubmissionInProgress = false;
 let completedPurchase = null;
@@ -256,7 +267,7 @@ function renderPartsTable(data) {
         <td data-label="Margin" class="num"><span class="margin-badge">+$${margin.toFixed(2)}<small> ${marginPct}%</small></span></td>
         <td data-label="Stock" class="num ${stockClass}"><span class="stock-qty">${p.quantity_in_stock}</span>${alertLevel > 0 ? ` <small> / alert at ${Number.isInteger(alertLevel) ? alertLevel : alertLevel.toFixed(1)}</small>` : ""}${stockBadge}</td>
         <td data-label="Suppliers">${supplierChips}</td>
-        <td class="actions"><div class="part-row-actions"><button class="btn restock-part-btn" type="button" aria-label="Restock ${escapeHtml(p.name)}" title="Restock part"><i data-lucide="package-plus"></i><span class="part-action-label">Restock</span></button><button class="btn edit-part-btn" type="button" aria-label="Edit ${escapeHtml(p.name)}" title="Edit part"><i data-lucide="pencil"></i></button><button class="btn part-delete-btn" type="button" aria-label="Delete ${escapeHtml(p.name)}" title="Delete part"><i data-lucide="trash-2"></i><span class="part-action-label">Delete</span></button></div></td>
+        <td class="actions"><div class="part-row-actions"><button class="btn restock-part-btn" type="button" aria-label="Restock ${escapeHtml(p.name)}" title="Restock part"><i data-lucide="package-plus"></i><span class="part-action-label">Restock</span></button><button class="btn adjust-stock-btn" type="button" aria-label="Adjust stock for ${escapeHtml(p.name)}" title="Adjust stock"><i data-lucide="sliders-horizontal"></i></button><button class="btn edit-part-btn" type="button" aria-label="Edit ${escapeHtml(p.name)}" title="Edit part"><i data-lucide="pencil"></i></button><button class="btn part-delete-btn" type="button" aria-label="Delete ${escapeHtml(p.name)}" title="Delete part"><i data-lucide="trash-2"></i><span class="part-action-label">Delete</span></button></div></td>
       </tr>
     `;
   }).join("");
@@ -268,6 +279,12 @@ function renderPartsTable(data) {
       const part = allPartsData.find(item => item.id === btn.closest("tr").dataset.partId);
       if (!part) return;
       openEditModal(part);
+    });
+  });
+  document.querySelectorAll(".adjust-stock-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const part = allPartsData.find(item => item.id === btn.closest("tr").dataset.partId);
+      if (part) openStockAdjustment(part);
     });
   });
   document.querySelectorAll(".restock-part-btn").forEach(btn => {
@@ -650,6 +667,76 @@ restockSaveBtn?.addEventListener("click", async () => {
   }
 });
 
+// ---- Audited stock adjustments ----
+function openStockAdjustment(part) {
+  if (!stockAdjustmentModal) return;
+  currentAdjustmentPart = part;
+  stockAdjustmentPartName.textContent = part.name;
+  stockAdjustmentCurrent.textContent = String(Number(part.quantity_in_stock || 0));
+  stockAdjustmentDelta.value = "";
+  stockAdjustmentReason.value = "";
+  stockAdjustmentReference.value = "";
+  stockAdjustmentMessage.textContent = "";
+  stockAdjustmentMessage.dataset.tone = "";
+  stockAdjustmentSave.disabled = false;
+  stockAdjustmentModal.classList.remove("hidden");
+  stockAdjustmentModal.style.display = "flex";
+  stockAdjustmentDelta.focus();
+}
+
+function closeStockAdjustment() {
+  if (!stockAdjustmentModal) return;
+  stockAdjustmentModal.classList.add("hidden");
+  stockAdjustmentModal.style.display = "none";
+  currentAdjustmentPart = null;
+}
+
+stockAdjustmentCancel?.addEventListener("click", closeStockAdjustment);
+stockAdjustmentModal?.addEventListener("click", event => {
+  if (event.target === stockAdjustmentModal) closeStockAdjustment();
+});
+stockAdjustmentSave?.addEventListener("click", async () => {
+  if (!currentAdjustmentPart || stockAdjustmentInProgress) return;
+  const delta = Number(stockAdjustmentDelta.value);
+  const reason = stockAdjustmentReason.value.trim();
+  if (!Number.isInteger(delta) || delta === 0) {
+    stockAdjustmentMessage.textContent = "Enter a non-zero whole-number adjustment.";
+    stockAdjustmentMessage.dataset.tone = "error";
+    return;
+  }
+  if (!reason) {
+    stockAdjustmentMessage.textContent = "A reason is required for every stock adjustment.";
+    stockAdjustmentMessage.dataset.tone = "error";
+    stockAdjustmentReason.focus();
+    return;
+  }
+  stockAdjustmentInProgress = true;
+  stockAdjustmentSave.disabled = true;
+  stockAdjustmentMessage.textContent = "Recording stock adjustment…";
+  stockAdjustmentMessage.dataset.tone = "info";
+  try {
+    const { data, error } = await supabase.rpc("adjust_part_stock", {
+      p_part_id: currentAdjustmentPart.id,
+      p_quantity_delta: delta,
+      p_reason: reason,
+      p_reference: stockAdjustmentReference.value.trim() || null,
+    });
+    if (error) throw error;
+    if (!data?.adjustment_id) throw new Error("The database did not confirm the stock adjustment.");
+    closeStockAdjustment();
+    await loadParts();
+    await loadQuickSaleData();
+    window.dispatchEvent(new CustomEvent("apr:stock-adjusted", { detail: data }));
+  } catch (error) {
+    console.error("Stock adjustment failed:", error);
+    stockAdjustmentMessage.textContent = error.message || "Stock adjustment failed.";
+    stockAdjustmentMessage.dataset.tone = "error";
+  } finally {
+    stockAdjustmentInProgress = false;
+    if (currentAdjustmentPart) stockAdjustmentSave.disabled = false;
+  }
+});
+
 // ---- Edit modal ----
 function openEditModal(part) {
   if (!editModal) return;
@@ -658,7 +745,6 @@ function openEditModal(part) {
   editPartNumber.value = part.part_number || "";
   editDescription.value = part.description || "";
   editCategory.value = PART_CATEGORIES.includes(part.category) ? part.category : "Other";
-  editQty.value = part.quantity_in_stock;
   editMinimumStock.value = part.minimum_stock || 0;
   editCost.value = part.cost_price;
   editVatRate.value = String(BUSINESS_VAT_REGISTERED ? BUSINESS_VAT_RATE : 0);
