@@ -60,7 +60,7 @@ test.describe("Shared header", () => {
       const m = document.getElementById("glass-profile-menu").getBoundingClientRect();
       return { buttonBottom: b.bottom, buttonRight: b.right, top: m.top, right: m.right, left: m.left, bottom: m.bottom, vw: innerWidth, vh: innerHeight };
     });
-    expect(boxes.top).toBeGreaterThanOrEqual(boxes.buttonBottom);
+    expect(boxes.bottom).toBeLessThanOrEqual(boxes.buttonTop);
     expect(Math.abs(boxes.right - boxes.buttonRight)).toBeLessThanOrEqual(2);
     expect(boxes.left).toBeGreaterThanOrEqual(0);
     expect(boxes.bottom).toBeLessThanOrEqual(boxes.vh);
@@ -83,7 +83,7 @@ test.describe("Shared header", () => {
     await expect(page.getByRole("button", { name: /^Account menu/ })).toBeFocused();
   });
 
-  test("notifications panel drops down from the header button", async ({ page }) => {
+  test("notifications panel opens above the floating dock", async ({ page }) => {
     await openPage(page, "pages/customers.html");
     const bell = page.locator(".centric-floating-dock").getByRole("button", { name: /^Notifications/ });
     await bell.click();
@@ -93,7 +93,7 @@ test.describe("Shared header", () => {
     const boxes = await page.evaluate(() => {
       const b = document.querySelector(".centric-floating-dock [data-open-notifications]").getBoundingClientRect();
       const p = document.getElementById("global-notif-panel").getBoundingClientRect();
-      return { buttonBottom: b.bottom, top: p.top, left: p.left, right: p.right, vw: innerWidth };
+      return { buttonTop: b.top, bottom: p.bottom, left: p.left, right: p.right, vw: innerWidth };
     });
     expect(boxes.top).toBeGreaterThanOrEqual(boxes.buttonBottom);
     expect(boxes.left).toBeGreaterThanOrEqual(0);
