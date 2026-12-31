@@ -133,8 +133,8 @@ function buildFloatingDock() {
     '<div class="centric-contact-card"><button type="button" class="centric-contact-close" data-contact-close aria-label="Close contact details">' + icon("x") + '</button>' +
     '<span class="centric-contact-mark" aria-hidden="true">CM</span><p class="centric-contact-kicker">CENTRIC AUTO MOBILE</p>' +
     '<h2 id="centric-contact-title">Contact &amp; about</h2><p>Auto Parts &amp; Repairs</p>' +
-    '<a href="tel:+263716905081">' + icon("phone") + '+263 71 690 5081</a>' +
-    '<p class="centric-contact-note">Workshop management, vehicle repairs and auto-parts sales.</p></div></dialog>';
+    '<p class="centric-contact-note">Auto parts sales, vehicle repairs and workshop management.</p>' +
+    '<p class="centric-contact-note">For account or system assistance, contact your business administrator.</p></div></dialog>';
 }
 
 /* ---- Keep the header and sidebar from reloading between pages ----
