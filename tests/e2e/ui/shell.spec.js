@@ -25,6 +25,24 @@ test.describe("Shared header", () => {
     });
   }
 
+  test("floating dock provides icon-only actions and contact details", async ({ page }) => {
+    await openPage(page, "pages/customers.html");
+    const dock = page.locator(".centric-floating-dock");
+    await expect(dock).toBeVisible();
+    for (const name of ["Home", "Contact", "Notifications", "Switch theme", "Search"]) {
+      await expect(dock.locator(`[aria-label="${name}"]`)).toBeVisible();
+    }
+    await dock.locator('[aria-label="Contact"]').click();
+    const contact = page.locator("#centric-contact-dialog");
+    await expect(contact).toBeVisible();
+    await expect(contact.getByRole("link", { name: /\+263 71 690 5081/ })).toHaveAttribute("href", "tel:+263716905081");
+    await contact.locator("[data-contact-close]").click();
+    await expect(contact).toBeHidden();
+
+    await dock.locator('[aria-label="Search"]').click();
+    await expect(page.locator("#hs-input")).toBeFocused();
+  });
+
   test("shows the current page as context", async ({ page }) => {
     await openPage(page, "pages/repairs.html");
     await expect(page.locator("#glass-header .glass-page-context strong")).toHaveText("Job Cards");
