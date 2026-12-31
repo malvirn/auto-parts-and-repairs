@@ -213,3 +213,39 @@ body.dashboard-page.glass-app-shell.glass-sidebar-collapsed {
 @media (prefers-reduced-motion: reduce) {
   .centric-dock-button, #glass-sidebar .glass-nav-link { transition: none; }
 }
+
+/* The existing notification module now mounts its live bell in the floating dock. */
+#global-notif-bell.centric-dock-button {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  z-index: auto !important;
+  display: grid !important;
+  width: 46px !important;
+  height: 46px !important;
+  flex: 0 0 46px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+#global-notif-bell.centric-dock-button:hover {
+  border: 0 !important;
+  background: rgba(var(--accent-rgb), .14) !important;
+  color: var(--accent) !important;
+}
+#global-notif-bell #global-notif-badge {
+  display: none;
+  top: 7px;
+  right: 7px;
+  min-width: 8px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface);
+  font-size: 0;
+}
+#global-notif-bell #global-notif-badge[hidden] { display: none !important; }
