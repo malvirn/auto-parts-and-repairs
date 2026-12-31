@@ -37,7 +37,7 @@
           exchangeCodeForSession: async code => { window.__stubAuthCalls.push({ method: "exchangeCodeForSession", code }); return { data: { session }, error: null }; },
           setSession: async tokens => { window.__stubAuthCalls.push({ method: "setSession", tokens }); return { data: { session }, error: null }; },
           updateUser: async attributes => { window.__stubAuthCalls.push({ method: "updateUser", attributes }); return { data: { user }, error: null }; },
-          signOut: async () => ({ error: null }),
+          signOut: async options => { window.__stubAuthCalls.push({ method: "signOut", options }); return { error: null }; },
           refreshSession: async () => ({ data: { session }, error: null }),
         },
         from: builder,
