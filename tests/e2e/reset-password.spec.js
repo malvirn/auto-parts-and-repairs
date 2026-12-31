@@ -13,7 +13,8 @@ test.describe("Password recovery", () => {
     await expect.poll(() => page.evaluate(() => window.__stubAuthCalls.map(call => call.method))).toEqual([
       "verifyOtp", "updateUser", "signOut",
     ]);
-    await expect(page.locator("#reset-message")).toContainText("Password changed");
+    await expect(page).toHaveURL(/login\.html\?password=updated/);
+    await expect(page.locator("#login-message")).toContainText("password has been updated");
   });
 
   test("accepts recovery links containing access and refresh tokens", async ({ page }) => {
