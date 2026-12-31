@@ -6,6 +6,7 @@
   const role = window.__stubRole || "super_admin";
   const rows = Object.assign({ profiles: [{ id: user.id, role, full_name: "Test Admin", is_active: true }] }, window.__stubRows || {});
   const failing = window.__stubFail || [];
+  window.__stubAuthCalls = window.__stubAuthCalls || [];
   function builder(table) {
     let single = false, maybe = false;
     const result = () => {
@@ -31,7 +32,11 @@
         auth: {
           getSession: async () => ({ data: { session }, error: null }),
           getUser: async () => ({ data: { user }, error: null }),
-          onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
+          onAuthStateChange: (callback) => { window.__stubAuthListener = callback; return { data: { subscription: { unsubscribe() {} } } }; },
+          verifyOtp: async args => { window.__stubAuthCalls.push({ method: "verifyOtp", args }); return window.__stubFailOtp ? { data: { session: null }, error: { message: "Email link is invalid or has expired" } } : { data: { session }, error: null }; },
+          exchangeCodeForSession: async code => { window.__stubAuthCalls.push({ method: "exchangeCodeForSession", code }); return { data: { session }, error: null }; },
+          setSession: async tokens => { window.__stubAuthCalls.push({ method: "setSession", tokens }); return { data: { session }, error: null }; },
+          updateUser: async attributes => { window.__stubAuthCalls.push({ method: "updateUser", attributes }); return { data: { user }, error: null }; },
           signOut: async () => ({ error: null }),
           refreshSession: async () => ({ data: { session }, error: null }),
         },
