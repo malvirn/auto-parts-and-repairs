@@ -125,7 +125,7 @@ function buildFloatingDock() {
   return '<nav class="centric-floating-dock" aria-label="Quick actions">' +
     '<a class="centric-dock-button" href="' + esc(hrefFor("index.html")) + '" aria-label="Home" title="Home">' + icon("house") + '</a>' +
     '<button class="centric-dock-button" type="button" data-contact-open aria-label="Contact" title="Contact">' + icon("contact") + '</button>' +
-    '<button class="centric-dock-button" type="button" data-open-notifications aria-label="Notifications" title="Notifications"><span class="centric-dock-badge" data-attn-total hidden></span>' + icon("bell") + '</button>' +
+    '<button class="centric-dock-button" id="global-notif-bell" type="button" data-open-notifications aria-label="Notifications" aria-controls="global-notif-panel" aria-expanded="false" title="Notifications"><span class="centric-dock-badge" id="global-notif-badge" data-attn-total hidden></span>' + icon("bell") + '</button>' +
     '<button class="centric-dock-button theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">' + icon(themeName() === "dark" ? "sun" : "moon") + '</button>' +
     '<button class="centric-dock-button" type="button" data-dock-search aria-label="Search" title="Search">' + icon("search") + '</button>' +
     '</nav>' +
@@ -418,13 +418,7 @@ function bindShell(root) {
   root.querySelector("[data-contact-close]")?.addEventListener("click", () => contactDialog?.close());
   contactDialog?.addEventListener("click", event => { if (event.target === contactDialog) contactDialog.close(); });
 
-  // The notification module owns the data; the floating dock button opens its panel.
-  root.querySelectorAll("[data-open-notifications]").forEach(button => button.addEventListener("click", event => {
-    event.preventDefault();
-    event.stopPropagation();
-    setProfileOpen(false);
-    document.dispatchEvent(new CustomEvent("apr:open-notifications", { detail: { anchor: event.currentTarget, toggle: true } }));
-  }));
+  // The notification module binds directly to the floating dock button.
   initNetworkStatus();
   try { applyAttention(root, JSON.parse(sessionStorage.getItem("apr-attention") || "null")); } catch (_) {}
 
