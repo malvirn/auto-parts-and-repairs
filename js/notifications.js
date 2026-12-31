@@ -166,7 +166,7 @@ function injectBellUI() {
   bell.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
-    setPanelOpen(!panel.classList.contains("open"));
+    setPanelOpen(!panel.classList.contains("open"), bell);
   });
   document.addEventListener("click", event => {
     if (!panel.contains(event.target) && !bell.contains(event.target)) setPanelOpen(false);
