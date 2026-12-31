@@ -29,9 +29,10 @@ test.describe("Shared header", () => {
     await openPage(page, "pages/customers.html");
     const dock = page.locator(".centric-floating-dock");
     await expect(dock).toBeVisible();
-    for (const name of ["Home", "Contact", "Notifications", "Switch theme", "Search"]) {
+    for (const name of ["Home", "Contact", "Notifications", "Search"]) {
       await expect(dock.locator(`[aria-label="${name}"]`)).toBeVisible();
     }
+    await expect(dock.locator('.theme-toggle')).toHaveAttribute('aria-label', /^Switch to (light|dark) mode$/);
     await dock.locator('[aria-label="Contact"]').click();
     const contact = page.locator("#centric-contact-dialog");
     await expect(contact).toBeVisible();
