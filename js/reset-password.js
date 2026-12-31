@@ -27,6 +27,10 @@ const recoveryUrl = hashParams.get("type") === "recovery"
   || queryParams.has("code");
 
 try {
+  if (queryParams.has("code")) {
+    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(queryParams.get("code"));
+    if (exchangeError) throw exchangeError;
+  }
   const { data: { session }, error } = await supabase.auth.getSession();
   if (error) throw error;
   if (!recoverySessionReady && session && recoveryUrl) allowPasswordChange();
