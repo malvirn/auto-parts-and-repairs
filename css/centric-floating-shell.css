@@ -34,8 +34,7 @@ body.dashboard-page.glass-app-shell.glass-sidebar-collapsed {
 #glass-sidebar .glass-nav-heading,
 #glass-sidebar .glass-nav-label,
 #glass-sidebar .glass-nav-chevron,
-#glass-sidebar .glass-nav-sub,
-#glass-header .glass-menu-toggle { display: none !important; }
+#glass-sidebar .glass-nav-sub { display: none !important; }
 #glass-sidebar .glass-sidebar-nav {
   width: 100%;
   align-items: center;
