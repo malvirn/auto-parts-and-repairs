@@ -415,12 +415,12 @@ function bindShell(root) {
   
 
   root.querySelector("[data-dock-search]")?.addEventListener("click", () => { const input = header.querySelector("#hs-input"); input?.focus(); input?.scrollIntoView({ block: "nearest", behavior: "smooth" }); });\n  const contactDialog = root.querySelector("#centric-contact-dialog");\n  root.querySelector("[data-contact-open]")?.addEventListener("click", () => contactDialog?.showModal());\n  root.querySelector("[data-contact-close]")?.addEventListener("click", () => contactDialog?.close());\n  contactDialog?.addEventListener("click", event => { if (event.target === contactDialog) contactDialog.close(); });\n\n  // The notification module owns the data; the floating dock button opens its panel.
-  root.querySelector("[data-open-notifications]")?.addEventListener("click", event => {
+  root.querySelectorAll("[data-open-notifications]").forEach(button => button.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
     setProfileOpen(false);
     document.dispatchEvent(new CustomEvent("apr:open-notifications", { detail: { anchor: event.currentTarget, toggle: true } }));
-  });
+  }));
   initNetworkStatus();
   try { applyAttention(root, JSON.parse(sessionStorage.getItem("apr-attention") || "null")); } catch (_) {}
 
