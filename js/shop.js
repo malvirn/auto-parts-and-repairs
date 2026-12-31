@@ -791,7 +791,6 @@ if (editSaveBtn) editSaveBtn.addEventListener("click", async (e) => {
     part_number: editPartNumber.value.trim() || null,
     description: editDescription.value.trim() || null,
     category: editCategory.value,
-    quantity_in_stock: parseInt(editQty.value) || 0,
     minimum_stock: Number(editMinimumStock.value) || 0,
     cost_price: parseFloat(editCost.value) || 0,
     selling_price: Number(editPrice.value),
