@@ -448,7 +448,7 @@ export function initializeGlassAppShell() {
   if (!document.querySelector("link[data-centric-floating-shell]")) {
     const style = document.createElement("link");
     style.rel = "stylesheet";
-    style.href = new URL("../css/centric-floating-shell.css?v=20261231", import.meta.url).href;
+    style.href = new URL("../css/centric-floating-shell.css?v=20261231b", import.meta.url).href;
     style.dataset.centricFloatingShell = "true";
     document.head.append(style);
   }
