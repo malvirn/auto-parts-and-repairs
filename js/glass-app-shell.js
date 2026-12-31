@@ -128,7 +128,7 @@ function buildFloatingDock() {
     '<a class="centric-dock-button" href="' + esc(hrefFor("index.html")) + '" aria-label="Home" title="Home">' + icon("house") + '</a>' +
     '<button class="centric-dock-button" type="button" data-contact-open aria-label="Contact" title="Contact">' + icon("contact") + '</button>' +
     '<button class="centric-dock-button" type="button" data-open-notifications aria-label="Notifications" title="Notifications"><span class="centric-dock-badge" data-attn-total hidden></span>' + icon("bell") + '</button>' +
-    '<button class="centric-dock-button theme-toggle" type="button" aria-label="Switch theme" title="Switch theme"></button>' +
+    '<button class="centric-dock-button theme-toggle" type="button" aria-label="Switch theme" title="Switch theme">' + icon(themeName() === "dark" ? "sun" : "moon") + '</button>' +
     '<button class="centric-dock-button" type="button" data-dock-search aria-label="Search" title="Search">' + icon("search") + '</button>' +
     '</nav>' +
     '<dialog class="centric-contact-dialog" id="centric-contact-dialog" aria-labelledby="centric-contact-title">' +
