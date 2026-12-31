@@ -190,8 +190,20 @@ function injectBellUI() {
   // Some page-shell transitions replace the header and detach its children.
   // Keep the live bell attached and move it into the active header when available.
   const keepBellMounted = () => {
-    if (!bell.isConnected) {
-      const slot = document.querySelector(".centric-floating-dock, #glass-notification-slot, .dashboard-topbar-actions, .hdr-header-actions");
+    const dock = document.querySelector(".centric-floating-dock");
+    if (dock && bell.parentElement !== dock) {
+      const placeholder = dock.querySelector("[data-open-notifications]");
+      if (placeholder && placeholder !== bell) placeholder.remove();
+      bell.classList.add("centric-dock-button");
+      bell.setAttribute("data-open-notifications", "");
+      const badge = bell.querySelector("#global-notif-badge");
+      if (badge) {
+        badge.classList.add("centric-dock-badge");
+        badge.setAttribute("data-attn-total", "");
+      }
+      dock.append(bell);
+    } else if (!bell.isConnected) {
+      const slot = document.querySelector("#glass-notification-slot, .dashboard-topbar-actions, .hdr-header-actions");
       (slot || document.body).append(bell);
     }
     if (!panel.isConnected) document.body.append(panel);
