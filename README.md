@@ -18,6 +18,8 @@ The Supabase project, database migrations, authentication users, and access poli
 
 For Quick Sale, apply `supabase/migrations/quick-sale-atomic-checkout.sql` after `supabase/migrations/quick-sale-customer-credit-and-payments.sql` to make the checkout an atomic database transaction.
 
+For manager-controlled stock corrections, review and apply `supabase/migrations/20261231190000_audited_stock_adjustments.sql`. It adds a transaction-safe `adjust_part_stock` RPC and append-only stock adjustment history. The Shop page only shows adjustment controls when the table is available. The migration is not applied automatically.
+
 For Cash Book daily drawer reconciliation and staff cash advances, apply `repair-quotations-payments-stock.sql`, `customer-invoice-payments.sql`, `receipt-voiding.sql`, `quick-sale-payment-discounts.sql`, and `quick-sale-customer-credit-and-payments.sql` before `cashbook-daily-reconciliation-advances.sql`.
 
 For Quick Sale Bank/EcoCash payments and customer credit with later installment payments, apply `customer-archive-labour-mode.sql`, `repair-quotations-payments-stock.sql`, `customer-invoice-payments.sql`, `receipt-voiding.sql`, and `quick-sale-payment-discounts.sql` before `quick-sale-customer-credit-and-payments.sql`.
