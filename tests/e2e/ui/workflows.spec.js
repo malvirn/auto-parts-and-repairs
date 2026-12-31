@@ -41,7 +41,7 @@ test("Header search opens its results panel with the keyboard shortcut", async (
 test("Theme toggle switches between light and dark", async ({ page }) => {
   await openPage(page, "pages/customers.html");
   const before = await page.evaluate(() => document.documentElement.dataset.theme);
-  await page.locator("#glass-header .theme-toggle").click();
+  await page.locator(".centric-floating-dock .theme-toggle").click();
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).not.toBe(before);
 });
 
