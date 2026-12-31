@@ -20,7 +20,7 @@ function daysBetween(a, b) { return Math.floor((new Date(b) - new Date(a)) / 864
 // ---------- Inject the bell + dropdown markup ----------
 
 function injectBellUI() {
-  if (document.getElementById("global-notif-bell")) return; // already injected (e.g. hot reload)
+  if (document.getElementById("global-notif-bell") && document.getElementById("global-notif-panel")) return; // already injected (e.g. hot reload)
 
   const style = document.createElement("style");
   style.textContent = `
