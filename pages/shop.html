@@ -618,6 +618,40 @@ body.dashboard-page.module-shop .main :is(.table-wrap,.table-container,.table-re
     </div>
   </div>
 
+  <div id="stock-adjustment-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="stock-adjustment-title">
+    <div class="modal" style="max-width:460px;">
+      <p class="section-kicker">Inventory control</p>
+      <h3 id="stock-adjustment-title">Adjust stock</h3>
+      <p class="section-note"><strong id="stock-adjustment-part-name"></strong> · Current quantity: <strong id="stock-adjustment-current">0</strong></p>
+      <div class="field">
+        <label for="stock-adjustment-delta">Quantity change</label>
+        <input id="stock-adjustment-delta" type="number" step="1" required placeholder="e.g. 3 or -2">
+        <small>Use a positive number to add stock or a negative number to remove it.</small>
+      </div>
+      <div class="field">
+        <label for="stock-adjustment-reason">Reason</label>
+        <select id="stock-adjustment-reason" required>
+          <option value="">Choose a reason…</option>
+          <option value="Physical stock count correction">Physical stock count correction</option>
+          <option value="Damaged or written off">Damaged or written off</option>
+          <option value="Lost or missing stock">Lost or missing stock</option>
+          <option value="Found stock">Found stock</option>
+          <option value="Opening balance correction">Opening balance correction</option>
+          <option value="Other authorised correction">Other authorised correction</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="stock-adjustment-reference">Reference (optional)</label>
+        <input id="stock-adjustment-reference" type="text" maxlength="120" placeholder="Count sheet, incident or approval reference">
+      </div>
+      <p id="stock-adjustment-message" class="form-message" role="status" aria-live="polite"></p>
+      <div class="restock-modal-actions">
+        <button id="stock-adjustment-save" type="button" class="btn btn--primary"><i data-lucide="check"></i> Record adjustment</button>
+        <button id="stock-adjustment-cancel" type="button" class="btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script type="module" src="../js/auth.js"></script>
   <script type="module" src="../js/app.js"></script>
