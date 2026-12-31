@@ -62,7 +62,7 @@ test.describe("Shared header", () => {
       const m = document.getElementById("glass-profile-menu").getBoundingClientRect();
       return { buttonBottom: b.bottom, buttonRight: b.right, top: m.top, right: m.right, left: m.left, bottom: m.bottom, vw: innerWidth, vh: innerHeight };
     });
-    expect(boxes.bottom).toBeLessThanOrEqual(boxes.buttonTop);
+    expect(boxes.top).toBeGreaterThanOrEqual(boxes.buttonBottom);
     expect(Math.abs(boxes.right - boxes.buttonRight)).toBeLessThanOrEqual(2);
     expect(boxes.left).toBeGreaterThanOrEqual(0);
     expect(boxes.bottom).toBeLessThanOrEqual(boxes.vh);
@@ -97,7 +97,7 @@ test.describe("Shared header", () => {
       const p = document.getElementById("global-notif-panel").getBoundingClientRect();
       return { buttonTop: b.top, bottom: p.bottom, left: p.left, right: p.right, vw: innerWidth };
     });
-    expect(boxes.top).toBeGreaterThanOrEqual(boxes.buttonBottom);
+    expect(boxes.bottom).toBeLessThanOrEqual(boxes.buttonTop);
     expect(boxes.left).toBeGreaterThanOrEqual(0);
     expect(boxes.right).toBeLessThanOrEqual(boxes.vw);
     await page.keyboard.press("Escape");
