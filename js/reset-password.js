@@ -27,12 +27,16 @@ const recoveryUrl = hashParams.get("type") === "recovery"
   || queryParams.has("code");
 
 try {
+  let session = null;
   if (queryParams.has("code")) {
-    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(queryParams.get("code"));
-    if (exchangeError) throw exchangeError;
+    const { data: exchanged, error: exchangeError } = await supabase.auth.exchangeCodeForSession(queryParams.get("code"));
+    if (!exchangeError) session = exchanged?.session || null;
   }
-  const { data: { session }, error } = await supabase.auth.getSession();
-  if (error) throw error;
+  if (!session) {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) throw error;
+    session = data?.session || null;
+  }
   if (!recoverySessionReady && session && recoveryUrl) allowPasswordChange();
   if (!recoverySessionReady) {
     showMessage("This reset link is invalid or has expired. Request a new one from the sign-in page.", "error");
