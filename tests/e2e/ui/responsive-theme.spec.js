@@ -49,8 +49,10 @@ test.describe("Responsive layout", () => {
     await openPage(page, "pages/customers.html");
     await expect(page.locator("#glass-header .glass-job-action")).toBeVisible();
     await expect(page.getByRole("button", { name: /^Account menu/ })).toBeVisible();
+    await expect(page.locator(".centric-floating-dock .theme-toggle")).toBeVisible();
+    await expect(page.locator(".centric-floating-dock [aria-label=\"Contact\"]")).toBeVisible();
+    await expect(page.locator(".centric-floating-dock [aria-label=\"Notifications\"]")).toBeVisible();
     await page.getByRole("button", { name: /^Account menu/ }).click();
-    await expect(page.getByRole("menuitem", { name: "Switch theme" })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
   });
 });
