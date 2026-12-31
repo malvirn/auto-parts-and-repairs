@@ -26,8 +26,14 @@ create policy stock_adjustments_authorized_read
   for select to authenticated
   using (coalesce(public.current_access_level(), 0) >= 1);
 
+drop policy if exists stock_adjustments_authorized_insert on public.stock_adjustments;
+create policy stock_adjustments_authorized_insert
+  on public.stock_adjustments
+  for insert to authenticated
+  with check (coalesce(public.current_access_level(), 0) >= 2);
+
 revoke all on public.stock_adjustments from public, anon;
-grant select on public.stock_adjustments to authenticated;
+grant select, insert on public.stock_adjustments to authenticated;
 
 create or replace function public.adjust_part_stock(
   p_part_id uuid,
@@ -37,7 +43,7 @@ create or replace function public.adjust_part_stock(
 )
 returns jsonb
 language plpgsql
-security definer
+security invoker
 set search_path = pg_catalog, public
 as $$
 declare
