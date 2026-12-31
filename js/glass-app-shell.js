@@ -11,17 +11,17 @@ const NAV = [
     { label: "Job Cards", href: "pages/repairs.html", color: "#F58A4B", page: "repairs", roles: ["super_admin","staff","workshop"] },
     { label: "Vehicle Checklist", href: "pages/checklist.html", color: "#60A5FA", page: "checklist", roles: ["super_admin","staff","workshop"] },
     { label: "Quotations", href: "pages/quotations.html", color: "#A78BFA", page: "quotations", roles: ["super_admin","staff","workshop"] },
-    { label: "Billing & Receipts", href: "pages/receipts.html", color: "#34D399", page: "receipts", roles: ["super_admin","staff","accounting"] }
+    { label: "Receipts", href: "pages/receipts.html", color: "#34D399", page: "receipts", roles: ["super_admin","staff","accounting"] }
   ]},
   { title: "Inventory", icon: "package", items: [
-    { label: "Parts & Sales", href: "pages/shop.html", color: "#34D399", page: "shop" },
+    { label: "POS & Stock", href: "pages/shop.html", color: "#34D399", page: "shop" },
     { label: "Suppliers", href: "pages/suppliers.html", color: "#2DD4BF", page: "suppliers", roles: ["super_admin","staff","workshop","accounting"] },
     { label: "Landed Cost", href: "pages/landed-cost.html", color: "#F472B6", page: "landed-cost", roles: ["super_admin","accounting"] }
   ]},
   { title: "Finance & Admin", icon: "ellipsis", items: [
-    { label: "Technicians & Payroll", href: "pages/technicians.html", color: "#A78BFA", page: "technicians", roles: ["super_admin","accounting"] },
+    { label: "HR & Payroll", href: "pages/technicians.html", color: "#A78BFA", page: "technicians", roles: ["super_admin","accounting"] },
     { label: "Commissions", href: "pages/commissions.html", color: "#FACC15", page: "commissions", roles: ["super_admin","accounting"] },
-    { label: "Cashbook", href: "pages/cashbook.html", color: "#F58A4B", page: "cashbook", roles: ["super_admin","accounting"] },
+    { label: "Banking & Cashbook", href: "pages/cashbook.html", color: "#F58A4B", page: "cashbook", roles: ["super_admin","accounting"] },
     { label: "Payables", href: "pages/payables.html", color: "#A78BFA", page: "payables", roles: ["super_admin","accounting"] },
     { label: "Ledger & Customer Accounts", href: "pages/ledger.html", color: "#FB7185", page: "ledger", roles: ["super_admin","accounting"] },
     { label: "Accounting Tools", href: "pages/accounting.html", color: "#FACC15", page: "accounting", roles: ["super_admin","accounting"] },
@@ -29,7 +29,7 @@ const NAV = [
     { label: "Financial Statements", href: "pages/financial-statements.html", color: "#F472B6", page: "financial-statements", roles: ["super_admin","accounting"] },
     { label: "Analytics", href: "/index.html#analytics-home-content", color: "#60A5FA", page: "analytics", roles: ["super_admin","accounting"] },
     { label: "Centric Intelligence", href: "pages/centric-intelligence.html", color: "#A78BFA", page: "centric-intelligence", roles: ["super_admin","accounting"] },
-    { label: "Settings", href: "pages/settings.html", color: "#F58A4B", page: "settings" }
+    { label: "Taxes & Settings", href: "pages/settings.html", color: "#F58A4B", page: "settings" }
   ]}
 ];
 
