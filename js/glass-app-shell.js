@@ -140,7 +140,7 @@ function buildFloatingDock() {
 /* ---- Keep the header and sidebar from reloading between pages ----
    The finished shell is saved for this tab. The next page puts that copy back before the first paint
    (see js/theme.js), then this module just wires it up instead of rebuilding it. */
-const CACHE_PREFIX = "apr-shell3:";
+const CACHE_PREFIX = "apr-shell4:";
 const canon = html => String(html)
   .replace(/ is-active/g, "").replace(/ is-open/g, "").replace(/ data-has-active/g, "")
   .replace(/ aria-current="page"/g, "").replace(/ aria-expanded="(true|false)"/g, "")
@@ -453,7 +453,7 @@ export function initializeGlassAppShell() {
     document.head.append(style);
   }
   const current = page();
-  const sig = canon(buildHeader() + navGroups(current));
+  const sig = canon(buildHeader() + navGroups(current) + buildFloatingDock());
   let root = existing;
   if (root && root.dataset.cached && root.dataset.sig === sig && root.querySelector("#glass-sidebar") && root.querySelector("#glass-header")) {
     // The shell was already painted from the saved copy: keep those elements, just wire them up.
