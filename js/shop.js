@@ -896,6 +896,17 @@ let quickSaleParts = [];
 let quickSaleSalespeople = [];
 let quickSaleCustomers = [];
 let quickSaleCart = new Map();
+let pendingQuickSaleKey = null;
+let pendingQuickSaleFingerprint = null;
+
+function createQuickSaleRequestKey() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map(value => value.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
+}
 
 function zimbabweBusinessDate() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -1207,7 +1218,7 @@ document.getElementById("quick-sale-form")?.addEventListener("submit", async (e)
   message.dataset.tone = "info";
   try {
     const rate = await getRate();
-    const { data: order, error } = await supabase.rpc("complete_quick_sale", {
+    const checkoutArgs = {
       p_customer_id: customerId,
       p_customer_name: customerName,
       p_salesperson_id: salespersonId,
@@ -1220,9 +1231,31 @@ document.getElementById("quick-sale-form")?.addEventListener("submit", async (e)
         quantity: line.quantity,
         unit_price_usd: roundMoney(line.price),
       })),
+    };
+    const fingerprint = JSON.stringify(checkoutArgs);
+    if (!pendingQuickSaleKey || pendingQuickSaleFingerprint !== fingerprint) {
+      pendingQuickSaleKey = createQuickSaleRequestKey();
+      pendingQuickSaleFingerprint = fingerprint;
+    }
+
+    let { data: order, error } = await supabase.rpc("complete_quick_sale_idempotent", {
+      p_idempotency_key: pendingQuickSaleKey,
+      ...checkoutArgs,
     });
+    // Keep compatibility with databases that have not yet received the
+    // idempotency migration. Do not fall back for timeouts or other errors:
+    // the server may already have committed that request.
+    const missingIdempotencyRpc = error && (
+      ["PGRST202", "42883"].includes(String(error.code || ""))
+      || /complete_quick_sale_idempotent.*(not found|does not exist)|could not find the function/i.test(error.message || "")
+    );
+    if (missingIdempotencyRpc) {
+      ({ data: order, error } = await supabase.rpc("complete_quick_sale", checkoutArgs));
+    }
     if (error) throw new Error(error.message);
     if (!order?.id) throw new Error("The sale could not be confirmed. Refresh the sales history before trying again.");
+    pendingQuickSaleKey = null;
+    pendingQuickSaleFingerprint = null;
     if (paymentMethod === "Credit") {
       window.location.href = "ledger.html#customer-accounts";
     } else {
