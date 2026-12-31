@@ -670,7 +670,8 @@ restockSaveBtn?.addEventListener("click", async () => {
 
 async function checkStockAdjustmentAvailability() {
   const { error } = await supabase.from("stock_adjustments").select("id").limit(0);
-  stockAdjustmentsAvailable = !error;
+  const role = String(document.body.dataset.role || "").toLowerCase();
+  stockAdjustmentsAvailable = !error && ["super_admin", "accounting"].includes(role);
   if (error && !["PGRST205", "42P01"].includes(error.code)) {
     console.warn("Audited stock adjustments are not available to this account:", error.message);
   }
