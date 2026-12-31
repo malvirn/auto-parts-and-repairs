@@ -35,7 +35,9 @@ test.describe("Shared header", () => {
     await dock.locator('[aria-label="Contact"]').click();
     const contact = page.locator("#centric-contact-dialog");
     await expect(contact).toBeVisible();
-    await expect(contact.getByRole("link", { name: /\+263 71 690 5081/ })).toHaveAttribute("href", "tel:+263716905081");
+    await expect(contact.getByRole("heading", { name: "Contact & about" })).toBeVisible();
+    await expect(contact.getByText("Auto Parts & Repairs")).toBeVisible();
+    await expect(contact.getByText(/Auto parts sales, vehicle repairs and workshop management/)).toBeVisible();
     await contact.locator("[data-contact-close]").click();
     await expect(contact).toBeHidden();
 
