@@ -31,37 +31,55 @@ const recoveryUrl = hashParams.get("type") === "recovery"
   || queryParams.has("code")
   || queryParams.has("token_hash");
 
-try {
+async function establishRecoverySession() {
   let session = null;
   let recoveryCredentialVerified = false;
+
+  // Supabase email templates can deliver either a PKCE code or a hashed OTP.
   if (queryParams.has("token_hash") && queryParams.get("type") === "recovery") {
-    const { data: verified, error } = await supabase.auth.verifyOtp({
+    const { data, error } = await supabase.auth.verifyOtp({
       token_hash: queryParams.get("token_hash"),
       type: "recovery",
     });
     if (error) throw error;
-    session = verified?.session || null;
+    session = data?.session || null;
     recoveryCredentialVerified = Boolean(session);
   } else if (queryParams.has("code")) {
-    const { data: exchanged, error: exchangeError } = await supabase.auth.exchangeCodeForSession(queryParams.get("code"));
-    if (!exchangeError) {
-      session = exchanged?.session || null;
-      recoveryCredentialVerified = Boolean(session);
-    } else if (!recoveryEventReceived) {
-      throw exchangeError;
-    }
+    const { data, error } = await supabase.auth.exchangeCodeForSession(queryParams.get("code"));
+    if (error) throw error;
+    session = data?.session || null;
+    recoveryCredentialVerified = Boolean(session);
+  } else if (hashParams.get("type") === "recovery"
+      && hashParams.get("access_token")
+      && hashParams.get("refresh_token")) {
+    const { data, error } = await supabase.auth.setSession({
+      access_token: hashParams.get("access_token"),
+      refresh_token: hashParams.get("refresh_token"),
+    });
+    if (error) throw error;
+    session = data?.session || null;
+    recoveryCredentialVerified = Boolean(session);
   }
+
+  // When Supabase's URL detector has already consumed the fragment, its
+  // PASSWORD_RECOVERY event is the proof that this is a recovery session.
   if (!session) {
     const { data, error } = await supabase.auth.getSession();
     if (error) throw error;
     session = data?.session || null;
   }
-  if (!recoverySessionReady && session && recoveryUrl && (recoveryCredentialVerified || recoveryEventReceived)) {
+
+  if (session && (recoveryCredentialVerified || recoveryEventReceived)) {
     allowPasswordChange();
+    return;
   }
   if (!recoverySessionReady) {
     showMessage("This reset link is invalid or has expired. Request a new one from the sign-in page.", "error");
   }
+}
+
+try {
+  await establishRecoverySession();
 } catch (error) {
   console.error("Couldn't verify password reset link:", error);
   showMessage(`Couldn't verify this reset link: ${error.message || String(error)}`, "error");
