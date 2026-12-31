@@ -7,7 +7,11 @@
   const role = window.__stubRole || "super_admin";
   const rows = Object.assign({ profiles: [{ id: user.id, role, full_name: "Test Admin", is_active: true }] }, window.__stubRows || {});
   const failing = window.__stubFail || [];
-  window.__stubAuthCalls = window.__stubAuthCalls || [];
+  try { window.__stubAuthCalls = JSON.parse(sessionStorage.getItem("__stubAuthCalls") || "[]"); } catch (_) { window.__stubAuthCalls = []; }
+  function recordAuthCall(call) {
+    window.__stubAuthCalls.push(call);
+    try { sessionStorage.setItem("__stubAuthCalls", JSON.stringify(window.__stubAuthCalls)); } catch (_) {}
+  }
   function builder(table) {
     let single = false, maybe = false;
     const result = () => {
@@ -34,11 +38,11 @@
           getSession: async () => ({ data: { session: currentSession }, error: null }),
           getUser: async () => ({ data: { user }, error: null }),
           onAuthStateChange: (callback) => { window.__stubAuthListener = callback; return { data: { subscription: { unsubscribe() {} } } }; },
-          verifyOtp: async args => { window.__stubAuthCalls.push({ method: "verifyOtp", args }); return window.__stubFailOtp ? { data: { session: null }, error: { message: "Email link is invalid or has expired" } } : { data: { session }, error: null }; },
-          exchangeCodeForSession: async code => { window.__stubAuthCalls.push({ method: "exchangeCodeForSession", code }); return { data: { session }, error: null }; },
-          setSession: async tokens => { window.__stubAuthCalls.push({ method: "setSession", tokens }); currentSession = session; return { data: { session }, error: null }; },
-          updateUser: async attributes => { window.__stubAuthCalls.push({ method: "updateUser", attributes }); return { data: { user }, error: null }; },
-          signOut: async options => { window.__stubAuthCalls.push({ method: "signOut", options }); currentSession = null; return { error: null }; },
+          verifyOtp: async args => { recordAuthCall({ method: "verifyOtp", args }); return window.__stubFailOtp ? { data: { session: null }, error: { message: "Email link is invalid or has expired" } } : { data: { session }, error: null }; },
+          exchangeCodeForSession: async code => { recordAuthCall({ method: "exchangeCodeForSession", code }); return { data: { session }, error: null }; },
+          setSession: async tokens => { recordAuthCall({ method: "setSession", tokens }); currentSession = session; return { data: { session }, error: null }; },
+          updateUser: async attributes => { recordAuthCall({ method: "updateUser", attributes }); return { data: { user }, error: null }; },
+          signOut: async options => { recordAuthCall({ method: "signOut", options }); currentSession = null; return { error: null }; },
           refreshSession: async () => ({ data: { session }, error: null }),
         },
         from: builder,
